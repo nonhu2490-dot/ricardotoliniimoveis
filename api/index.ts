@@ -8,6 +8,7 @@ import backupsHandler from './_handlers/backups.js';
 import blobUploadHandler from './_handlers/blob/upload.js';
 import configuracaoHandler from './_handlers/configuracao.js';
 import empreendimentosHandler from './_handlers/empreendimentos.js';
+import geocodeHandler from './_handlers/geocode.js';
 import imoveisHandler from './_handlers/imoveis.js';
 import landingpagesHandler from './_handlers/landingpages.js';
 import leadsHandler from './_handlers/leads.js';
@@ -47,6 +48,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       return imoveisHandler(req, res);
     case 'empreendimentos':
       return empreendimentosHandler(req, res);
+    case 'geocode':
+      return geocodeHandler(req, res);
     case 'landingpages':
       return landingpagesHandler(req, res);
     case 'leads':

@@ -4,6 +4,8 @@ import {
   Award,
   Building2,
   Camera,
+  Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   MapPin,
@@ -15,8 +17,16 @@ import {
   X,
 } from 'lucide-react';
 import { buildWhatsAppLink, formatBRL, parseCurrencyInput, trackAnalyticsEvent } from '../lib/api';
-import type { BrokerConfig, Development, Property } from '../types/realestate';
+import {
+  createDefaultSiteMenusSettings,
+  type BrokerConfig,
+  type Development,
+  type Property,
+  type SearchPropertyTypeOption,
+  type SearchShortcutOption,
+} from '../types/realestate';
 import { LeadForm } from './LeadForm';
+import { OfficeLocationMap } from './OfficeLocationMap';
 import { PropertyCard } from './PropertyCard';
 
 interface PublicSiteProps {
@@ -97,10 +107,10 @@ export function PublicSite({
   const [heroImgFailed, setHeroImgFailed] = useState<Record<string, boolean>>({});
   const [brokerPhotoError, setBrokerPhotoError] = useState(false);
 
-  // Real catalog filters
+  // Real catalog filters & Pecini custom dropdowns
   const [searchText, setSearchText] = useState('');
   const [filterPurpose, setFilterPurpose] = useState('todos');
-  const [filterType, setFilterType] = useState('todos');
+  const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
   const [filterCity, setFilterCity] = useState('todas');
   const [filterNeighborhood, setFilterNeighborhood] = useState('todos');
   const [filterBedrooms, setFilterBedrooms] = useState('0');
@@ -111,6 +121,12 @@ export function PublicSite({
   const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [exploreTab, setExploreTab] = useState<'bairros' | 'cidades' | 'tipos'>('bairros');
 
+  const [purposeMenuOpen, setPurposeMenuOpen] = useState(false);
+  const [typeMenuOpen, setTypeMenuOpen] = useState(false);
+  const purposeMenuRef = useRef<HTMLDivElement | null>(null);
+  const typeMenuRef = useRef<HTMLDivElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
   useEffect(() => {
     setBrokerPhotoError(false);
   }, [config.fotoCorretorUrl]);
@@ -120,6 +136,30 @@ export function PublicSite({
       setFilterPurpose(purposeIntent.purpose);
     }
   }, [purposeIntent]);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      const target = e.target as Node;
+      if (purposeMenuRef.current && !purposeMenuRef.current.contains(target)) {
+        setPurposeMenuOpen(false);
+      }
+      if (typeMenuRef.current && !typeMenuRef.current.contains(target)) {
+        setTypeMenuOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setPurposeMenuOpen(false);
+        setTypeMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onDocClick);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, []);
 
   useEffect(() => {
     trackAnalyticsEvent('page_view', '/', document.referrer || 'direto');
@@ -321,15 +361,80 @@ export function PublicSite({
       .sort((a, b) => a.cidade.localeCompare(b.cidade));
   }, [publishedProperties]);
 
+  const siteMenus = useMemo(() => {
+    const defaults = createDefaultSiteMenusSettings();
+    const m = config.siteMenus;
+    return {
+      topMenu: m?.topMenu ?? defaults.topMenu,
+      showVisitButton: m?.showVisitButton ?? defaults.showVisitButton,
+      visitButtonLabel: m?.visitButtonLabel || defaults.visitButtonLabel,
+      searchPurposes: (m?.searchPurposes ?? defaults.searchPurposes).filter((item) => item.enabled),
+      searchPropertyTypes: (m?.searchPropertyTypes ?? defaults.searchPropertyTypes).filter(
+        (item) => item.enabled
+      ),
+      searchShortcuts: (m?.searchShortcuts ?? defaults.searchShortcuts).filter(
+        (item) => item.enabled
+      ),
+    };
+  }, [config.siteMenus]);
+
+  const groupedPropertyTypes = useMemo(() => {
+    const groups: Array<{ category: string; items: SearchPropertyTypeOption[] }> = [];
+    for (const item of siteMenus.searchPropertyTypes) {
+      const catName = item.category?.trim() || 'Outros';
+      const existing = groups.find((g) => g.category.toLowerCase() === catName.toLowerCase());
+      if (existing) {
+        existing.items.push(item);
+      } else {
+        groups.push({ category: catName, items: [item] });
+      }
+    }
+    return groups;
+  }, [siteMenus.searchPropertyTypes]);
+
+  const activePurposeLabel = useMemo(() => {
+    const found = siteMenus.searchPurposes.find((p) => p.mode === filterPurpose);
+    if (found) return found.label;
+    if (filterPurpose === 'venda') return 'Comprar';
+    if (filterPurpose === 'aluguel') return 'Alugar';
+    if (filterPurpose === 'temporada') return 'Temporada';
+    if (filterPurpose === 'novos') return 'Novos';
+    if (filterPurpose === 'codigo') return 'Código';
+    return 'Todos';
+  }, [siteMenus.searchPurposes, filterPurpose]);
+
+  const activeTypeSummary = useMemo(() => {
+    if (selectedTypes.length === 0) return 'Tipo imóvel';
+    if (selectedTypes.length === 1) {
+      const found = siteMenus.searchPropertyTypes.find((t) => t.value === selectedTypes[0]);
+      return found?.label || selectedTypes[0];
+    }
+    return `${selectedTypes.length} tipos`;
+  }, [selectedTypes, siteMenus.searchPropertyTypes]);
+
+  const togglePropertyTypeSelection = (typeVal: string) => {
+    const normalized = typeVal.toLowerCase();
+    setSelectedTypes((prev) =>
+      prev.includes(normalized)
+        ? prev.filter((item) => item !== normalized)
+        : [...prev, normalized]
+    );
+  };
+
   const typeCounts = useMemo(() => {
     const map = new Map<string, number>();
     for (const p of publishedProperties) {
-      map.set(p.tipo, (map.get(p.tipo) || 0) + 1);
+      const key = String(p.tipo || '').toLowerCase();
+      map.set(key, (map.get(key) || 0) + 1);
     }
-    return PROPERTY_TYPE_LABELS.filter((t) => t.key !== 'todos')
+    const baseList =
+      siteMenus.searchPropertyTypes.length > 0
+        ? siteMenus.searchPropertyTypes.map((t) => ({ key: t.value.toLowerCase(), label: t.label }))
+        : PROPERTY_TYPE_LABELS.filter((t) => t.key !== 'todos');
+    return baseList
       .map((t) => ({ ...t, count: map.get(t.key) || 0 }))
       .filter((t) => t.count > 0);
-  }, [publishedProperties]);
+  }, [publishedProperties, siteMenus.searchPropertyTypes]);
 
   const availableCities = useMemo(
     () => Array.from(new Set(publishedProperties.map((p) => p.cidade).filter(Boolean))).sort(),
@@ -348,8 +453,17 @@ export function PublicSite({
     const maxP = parseCurrencyInput(maxPrice) ?? 0;
 
     const result = publishedProperties.filter((p) => {
-      if (filterPurpose !== 'todos' && p.finalidade !== filterPurpose) return false;
-      if (filterType !== 'todos' && p.tipo !== filterType) return false;
+      if (
+        filterPurpose === 'venda' ||
+        filterPurpose === 'aluguel' ||
+        filterPurpose === 'temporada'
+      ) {
+        if (p.finalidade !== filterPurpose) return false;
+      }
+      if (selectedTypes.length > 0) {
+        const propType = String(p.tipo || '').toLowerCase();
+        if (!selectedTypes.includes(propType)) return false;
+      }
       if (filterCity !== 'todas' && p.cidade !== filterCity) return false;
       if (filterNeighborhood !== 'todos' && p.bairro !== filterNeighborhood) return false;
       if (minBeds > 0 && (p.quartos || 0) < minBeds) return false;
@@ -357,8 +471,13 @@ export function PublicSite({
       if (minParking > 0 && (p.vagas || 0) < minParking) return false;
       if (maxP > 0 && p.preco && p.preco > maxP) return false;
       if (q) {
-        const hay = `${p.titulo} ${p.codigo} ${p.bairro} ${p.cidade} ${p.descricao}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        if (filterPurpose === 'codigo') {
+          const codeHay = `${p.codigo} ${p.titulo}`.toLowerCase();
+          if (!codeHay.includes(q)) return false;
+        } else {
+          const hay = `${p.titulo} ${p.codigo} ${p.bairro} ${p.cidade} ${p.descricao} ${p.tipo}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
       }
       return true;
     });
@@ -384,7 +503,7 @@ export function PublicSite({
     publishedProperties,
     searchText,
     filterPurpose,
-    filterType,
+    selectedTypes,
     filterCity,
     filterNeighborhood,
     filterBedrooms,
@@ -407,9 +526,9 @@ export function PublicSite({
   const currentSlide = heroSlides[activeSlideIndex] || heroSlides[0];
 
   const hasFiltersActive =
-    searchText ||
+    searchText !== '' ||
     filterPurpose !== 'todos' ||
-    filterType !== 'todos' ||
+    selectedTypes.length > 0 ||
     filterCity !== 'todas' ||
     filterNeighborhood !== 'todos' ||
     filterBedrooms !== '0' ||
@@ -420,7 +539,7 @@ export function PublicSite({
   const resetFilters = () => {
     setSearchText('');
     setFilterPurpose('todos');
-    setFilterType('todos');
+    setSelectedTypes([]);
     setFilterCity('todas');
     setFilterNeighborhood('todos');
     setFilterBedrooms('0');
@@ -434,12 +553,57 @@ export function PublicSite({
     document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handleHeroSearchSubmit = () => {
+    setPurposeMenuOpen(false);
+    setTypeMenuOpen(false);
+    if (filterPurpose === 'novos') {
+      document.getElementById('empreendimentos')?.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      scrollToPortfolio();
+    }
+  };
+
+  const handleShortcutClick = (shortcut: SearchShortcutOption) => {
+    if (shortcut.actionType === 'codigo') {
+      setFilterPurpose('codigo');
+      setPurposeMenuOpen(false);
+      setTypeMenuOpen(false);
+      searchInputRef.current?.focus();
+      return;
+    }
+    if (shortcut.actionType === 'lancamentos') {
+      document.getElementById('empreendimentos')?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (shortcut.actionType === 'destaque') {
+      const featEl = document.getElementById('destaques') || document.getElementById('portfolio');
+      featEl?.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (shortcut.actionType === 'permuta') {
+      setFilterPurpose('todos');
+      setSearchText('permuta');
+      scrollToPortfolio();
+      return;
+    }
+    if (shortcut.actionType === 'url' && shortcut.target) {
+      const target = shortcut.target.trim();
+      if (target.startsWith('#')) {
+        document.getElementById(target.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+      } else if (target.startsWith('/')) {
+        onNavigate(target);
+      } else if (target.startsWith('http://') || target.startsWith('https://')) {
+        window.location.assign(target);
+      }
+    }
+  };
+
   return (
     <div className="bg-[var(--bg-ivory)] text-[var(--text-ink)]">
       {/* 1. PECINI-STYLE ARCHITECTURAL HERO BANNER + FLOATING DIGITAL SEARCH BAR */}
       <section
         id="hero-section"
-        className="relative min-h-[600px] lg:min-h-[660px] flex flex-col justify-center pt-28 pb-14 px-4 sm:px-8 overflow-hidden border-b border-[#EAEAEA]"
+        className="relative min-h-[600px] lg:min-h-[660px] flex flex-col justify-center pt-28 pb-14 px-4 sm:px-8 overflow-visible border-b border-[#EAEAEA] z-20"
       >
         {/* Background Media Layer */}
         <div className="absolute inset-0 z-0 overflow-hidden bg-[#F7F8FA]">
@@ -512,8 +676,8 @@ export function PublicSite({
           </button>
         )}
 
-        {/* Centered Hero Heading + Floating Search Container */}
-        <div className="relative z-10 max-w-[1060px] w-full mx-auto text-center space-y-6">
+        {/* Centered Hero Heading + Exact Pecini Floating Search Container */}
+        <div className="relative z-20 max-w-[1080px] w-full mx-auto text-center space-y-6">
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#BB141A]">
               {siteName} · CRECI {creciLabel} ·{' '}
@@ -533,117 +697,200 @@ export function PublicSite({
             </p>
           </div>
 
-          {/* PECINI-STYLE FLOATING WHITE DIGITAL SEARCH CARD */}
-          <div className="w-full rounded-2xl bg-white border border-[#EAEAEA] shadow-[0_20px_50px_-14px_rgba(31,36,43,0.16)] p-4 sm:p-6 text-left space-y-4">
-            {/* Top Row: Purpose Tabs + Slide Navigator */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAEAEA] pb-3.5">
-              <div className="flex flex-wrap items-center gap-2">
-                {[
-                  { key: 'todos', label: 'Todos' },
-                  { key: 'venda', label: 'Comprar' },
-                  { key: 'aluguel', label: 'Alugar' },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setFilterPurpose(tab.key)}
-                    className={`px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-[0.12em] transition-colors cursor-pointer ${
-                      filterPurpose === tab.key
-                        ? 'bg-[#BB141A] text-white'
-                        : 'bg-[#F7F8FA] text-[#404040] hover:text-[#BB141A]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-
-              {!activeHeroVideo && currentSlide && (
-                <div className="hidden md:flex items-center gap-2.5 text-xs text-[#6B7280]">
-                  <span className="truncate max-w-[260px]">
-                    <strong className="text-[#1F242B] font-semibold">
-                      {currentSlide.isDefaultShowcase ? 'Vitrine' : 'Destaque'}:
-                    </strong>{' '}
-                    {currentSlide.titleLabel}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      aria-label="Foto anterior"
-                      onClick={() =>
-                        setActiveSlideIndex(
-                          (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
-                        )
-                      }
-                      className="w-7 h-7 rounded-full border border-[#EAEAEA] flex items-center justify-center hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="Próxima foto"
-                      onClick={() =>
-                        setActiveSlideIndex((prev) => (prev + 1) % heroSlides.length)
-                      }
-                      className="w-7 h-7 rounded-full border border-[#EAEAEA] flex items-center justify-center hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Primary Search Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-              <div className="md:col-span-3">
-                <select
-                  aria-label="Tipo de imóvel"
-                  value={filterType}
-                  onChange={(e) => setFilterType(e.target.value)}
-                  className="w-full min-h-[46px] px-3.5 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B] focus:outline-none focus:border-[#BB141A]"
+          {/* EXACT PECINI-STYLE FLOATING WHITE SEARCH CARD */}
+          <div className="w-full rounded-2xl bg-white border border-[#EAEAEA] shadow-[0_20px_50px_-14px_rgba(31,36,43,0.18)] p-3 sm:p-4 text-left space-y-4">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
+              {/* 1. Pretensão Custom Dropdown */}
+              <div ref={purposeMenuRef} className="relative lg:w-[190px] shrink-0">
+                <button
+                  type="button"
+                  aria-haspopup="listbox"
+                  aria-expanded={purposeMenuOpen}
+                  onClick={() => {
+                    setPurposeMenuOpen((o) => !o);
+                    setTypeMenuOpen(false);
+                  }}
+                  className={`w-full h-[54px] px-4 rounded-xl border bg-white flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                    purposeMenuOpen
+                      ? 'border-[#1F242B]'
+                      : 'border-[#E5E7EB] hover:border-[#BB141A]/60'
+                  }`}
                 >
-                  <option value="todos">Todos os tipos</option>
-                  <option value="casa">Casa</option>
-                  <option value="apartamento">Apartamento</option>
-                  <option value="cobertura">Cobertura</option>
-                  <option value="terreno">Terreno</option>
-                  <option value="comercial">Comercial</option>
-                  <option value="rural">Rural</option>
-                </select>
+                  <span className="min-w-0">
+                    <span className="block text-[11px] leading-tight text-[#6B7280]">
+                      Pretensão
+                    </span>
+                    <span className="block text-sm font-semibold text-[#1F242B] truncate">
+                      {activePurposeLabel}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#404040] shrink-0 transition-transform ${
+                      purposeMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {purposeMenuOpen && (
+                  <div
+                    role="listbox"
+                    className="absolute left-0 top-[calc(100%+8px)] w-full min-w-[220px] rounded-2xl bg-white border border-[#EAEAEA] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.2)] py-2 z-50"
+                  >
+                    {siteMenus.searchPurposes.map((item) => {
+                      const active = filterPurpose === item.mode;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          onClick={() => {
+                            setFilterPurpose(item.mode);
+                            setPurposeMenuOpen(false);
+                            if (item.mode === 'codigo') {
+                              window.setTimeout(() => searchInputRef.current?.focus(), 60);
+                            }
+                          }}
+                          className={`w-full px-4 py-2.5 text-left text-sm transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#E5E7EB]/85 font-semibold text-[#1F242B]'
+                              : 'text-[#404040] hover:bg-[#F7F8FA] hover:text-[#1F242B]'
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              <div className="md:col-span-5 relative">
-                <Search className="w-4 h-4 text-[#6B7280] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              {/* 2. Tipo imóvel Multi-Select Checkbox Dropdown */}
+              <div ref={typeMenuRef} className="relative lg:w-[215px] shrink-0">
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  aria-expanded={typeMenuOpen}
+                  onClick={() => {
+                    setTypeMenuOpen((o) => !o);
+                    setPurposeMenuOpen(false);
+                  }}
+                  className={`w-full h-[54px] px-4 rounded-xl border bg-white flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                    typeMenuOpen
+                      ? 'border-[#1F242B]'
+                      : 'border-[#E5E7EB] hover:border-[#BB141A]/60'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Building2 className="w-4 h-4 text-[#404040] shrink-0" />
+                    <span className="text-sm font-medium text-[#1F242B] truncate">
+                      {activeTypeSummary}
+                    </span>
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#404040] shrink-0 transition-transform ${
+                      typeMenuOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                {typeMenuOpen && (
+                  <div className="absolute left-0 top-[calc(100%+8px)] w-full min-w-[270px] sm:w-[290px] max-h-[340px] overflow-y-auto rounded-2xl bg-white border border-[#EAEAEA] shadow-[0_18px_40px_-12px_rgba(0,0,0,0.2)] p-3.5 z-50 space-y-2.5">
+                    {/* Master "Todos os imóveis" checkbox row */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedTypes([])}
+                      className="w-full flex items-center gap-3 py-1 text-left cursor-pointer group"
+                    >
+                      <span
+                        className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
+                          selectedTypes.length === 0
+                            ? 'bg-[#BB141A] border-[#BB141A] text-white'
+                            : 'bg-white border-[#D1D5DB] group-hover:border-[#BB141A]'
+                        }`}
+                      >
+                        {selectedTypes.length === 0 && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </span>
+                      <span className="text-sm font-medium text-[#1F242B]">Todos os imóveis</span>
+                    </button>
+
+                    {groupedPropertyTypes.map((group) => (
+                      <div key={group.category} className="pt-2 border-t border-[#F0F0F0] space-y-2">
+                        <p className="text-sm font-medium text-[#6B7280]">{group.category}</p>
+                        <div className="space-y-1.5">
+                          {group.items.map((typeOption) => {
+                            const normalized = typeOption.value.toLowerCase();
+                            const checked = selectedTypes.includes(normalized);
+                            return (
+                              <button
+                                key={typeOption.id}
+                                type="button"
+                                onClick={() => togglePropertyTypeSelection(typeOption.value)}
+                                className="w-full flex items-center gap-3 py-1 text-left cursor-pointer group"
+                              >
+                                <span
+                                  className={`w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
+                                    checked
+                                      ? 'bg-[#BB141A] border-[#BB141A] text-white'
+                                      : 'bg-white border-[#D1D5DB] group-hover:border-[#BB141A]'
+                                  }`}
+                                >
+                                  {checked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                                </span>
+                                <span className="text-sm text-[#404040] group-hover:text-[#1F242B]">
+                                  {typeOption.label}
+                                </span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* 3. Free-text Search Input */}
+              <div className="relative flex-1 min-w-0">
+                <Search className="w-4 h-4 text-[#404040] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
+                  ref={searchInputRef}
                   type="text"
                   value={searchText}
                   onChange={(e) => setSearchText(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter') scrollToPortfolio();
+                    if (e.key === 'Enter') handleHeroSearchSubmit();
                   }}
-                  placeholder="Buscar por bairro, cidade, código ou título..."
-                  className="w-full min-h-[46px] pl-10 pr-4 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B] focus:outline-none focus:border-[#BB141A]"
+                  placeholder={
+                    filterPurpose === 'codigo'
+                      ? 'Digite o código do imóvel...'
+                      : 'Digite condomínio, região, bairro ou cidade'
+                  }
+                  className="w-full h-[54px] pl-10 pr-4 rounded-xl bg-white border border-[#E5E7EB] text-sm text-[#1F242B] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#BB141A]"
                 />
               </div>
 
-              <div className="md:col-span-4 flex items-center gap-2.5">
+              {/* 4. Mais filtros + 5. Encontrar imóvel CTA */}
+              <div className="flex items-center gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={() => setFiltersExpanded((f) => !f)}
-                  className="inline-flex items-center justify-center gap-1.5 px-4 min-h-[46px] rounded-full border border-[#EAEAEA] bg-[#F7F8FA] text-xs font-semibold text-[#404040] hover:border-[#BB141A] hover:text-[#BB141A] transition-colors cursor-pointer whitespace-nowrap"
+                  className={`inline-flex items-center justify-center gap-2 px-4 h-[54px] rounded-xl border text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                    filtersExpanded
+                      ? 'border-[#BB141A] bg-[#F7F8FA] text-[#BB141A]'
+                      : 'border-[#E5E7EB] bg-white text-[#1F242B] hover:border-[#BB141A] hover:text-[#BB141A]'
+                  }`}
                 >
-                  <SlidersHorizontal className="w-3.5 h-3.5" />
-                  Filtros
+                  <span>Mais filtros</span>
+                  <SlidersHorizontal className="w-4 h-4" />
                 </button>
 
                 <button
                   type="button"
-                  onClick={scrollToPortfolio}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 min-h-[46px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.12em] hover:bg-[#991015] transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+                  onClick={handleHeroSearchSubmit}
+                  className="flex-1 lg:flex-initial inline-flex items-center justify-center px-6 h-[54px] rounded-xl bg-[#BB141A] text-white text-sm font-semibold hover:bg-[#991015] transition-colors cursor-pointer whitespace-nowrap shadow-xs"
                 >
-                  <Search className="w-3.5 h-3.5" />
-                  Buscar Imóveis
+                  Encontrar imóvel
                 </button>
               </div>
             </div>
@@ -754,6 +1001,25 @@ export function PublicSite({
             )}
           </div>
 
+          {/* Centered Editable Shortcut Buttons below the Search Bar (Pecini pattern) */}
+          {siteMenus.searchShortcuts.length > 0 && (
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              {siteMenus.searchShortcuts.map((shortcut) => (
+                <button
+                  key={shortcut.id}
+                  type="button"
+                  onClick={() => handleShortcutClick(shortcut)}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-white/95 hover:bg-white border border-[#EAEAEA] shadow-xs text-xs sm:text-sm font-medium text-[#1F242B] hover:text-[#BB141A] hover:border-[#BB141A]/40 transition-colors cursor-pointer"
+                >
+                  <span>{shortcut.label}</span>
+                  {shortcut.actionType !== 'codigo' && (
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#6B7280]" />
+                  )}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="pt-1 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[#404040]">
             <span>
               <strong className="text-[#1F242B]">{config.nomeCorretor}</strong> · Corretor Titular
@@ -762,6 +1028,35 @@ export function PublicSite({
             <span>CRECI {creciLabel}</span>
             <span aria-hidden="true">·</span>
             <span>Seu sonho, nosso compromisso</span>
+            {!activeHeroVideo && heroSlides.length > 1 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    aria-label="Foto anterior"
+                    onClick={() =>
+                      setActiveSlideIndex(
+                        (prev) => (prev - 1 + heroSlides.length) % heroSlides.length
+                      )
+                    }
+                    className="w-6 h-6 rounded-full border border-[#EAEAEA] bg-white flex items-center justify-center hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Próxima foto"
+                    onClick={() =>
+                      setActiveSlideIndex((prev) => (prev + 1) % heroSlides.length)
+                    }
+                    className="w-6 h-6 rounded-full border border-[#EAEAEA] bg-white flex items-center justify-center hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer"
+                  >
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </span>
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -791,7 +1086,10 @@ export function PublicSite({
 
       {/* 2. DESTAQUES EM CARROSSEL (PECINI SHOWCASE VISUAL CARDS — QUANDO HOUVER DESTAQUE) */}
       {featuredItems.length > 0 && (
-        <section className="py-16 sm:py-20 px-4 sm:px-8 bg-[#F7F8FA] border-b border-[#EAEAEA]">
+        <section
+          id="destaques"
+          className="py-16 sm:py-20 px-4 sm:px-8 bg-[#F7F8FA] border-b border-[#EAEAEA]"
+        >
           <div className="max-w-[1320px] mx-auto space-y-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
@@ -882,16 +1180,28 @@ export function PublicSite({
             )}
           </div>
 
-          {/* Pecini Horizontal Category Tabs */}
+          {/* Pecini Horizontal Category Tabs (Synced with Editable Property Types) */}
           {publishedProperties.length > 0 && (
             <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-[#EAEAEA]">
-              {PROPERTY_TYPE_LABELS.map((cat) => {
-                const active = filterType === cat.key;
+              <button
+                type="button"
+                onClick={() => setSelectedTypes([])}
+                className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  selectedTypes.length === 0
+                    ? 'bg-[#BB141A] text-white'
+                    : 'bg-[#F7F8FA] text-[#404040] hover:text-[#BB141A]'
+                }`}
+              >
+                Todos os imóveis
+              </button>
+              {siteMenus.searchPropertyTypes.map((cat) => {
+                const val = cat.value.toLowerCase();
+                const active = selectedTypes.includes(val);
                 return (
                   <button
-                    key={cat.key}
+                    key={cat.id}
                     type="button"
-                    onClick={() => setFilterType(cat.key)}
+                    onClick={() => togglePropertyTypeSelection(cat.value)}
                     className={`px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#BB141A] text-white'
@@ -1362,7 +1672,7 @@ export function PublicSite({
                     key={t.key}
                     type="button"
                     onClick={() => {
-                      setFilterType(t.key);
+                      setSelectedTypes([t.key]);
                       scrollToPortfolio();
                     }}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white border border-[#EAEAEA] text-xs font-semibold text-[#1F242B] hover:border-[#BB141A] hover:text-[#BB141A] transition-colors cursor-pointer"
@@ -1670,6 +1980,9 @@ export function PublicSite({
           </div>
         </section>
       )}
+
+      {/* LOCALIZAÇÃO DO ESCRITÓRIO (GOOGLE MAPS INTERATIVO) */}
+      <OfficeLocationMap config={config} />
 
       {/* 10. VISITA PRIVADA EM 3 PASSOS + FORMULÁRIO DE CONTATO */}
       <section

@@ -10,6 +10,7 @@ import authLogoutHandler from './api/_handlers/auth/logout.js';
 import configuracaoHandler from './api/_handlers/configuracao.js';
 import imoveisHandler from './api/_handlers/imoveis.js';
 import empreendimentosHandler from './api/_handlers/empreendimentos.js';
+import geocodeHandler from './api/_handlers/geocode.js';
 import landingpagesHandler from './api/_handlers/landingpages.js';
 import leadsHandler from './api/_handlers/leads.js';
 import analyticsHandler from './api/_handlers/analytics.js';
@@ -37,6 +38,7 @@ async function startServer() {
   app.all('/api/configuracao', (req, res) => configuracaoHandler(req, res));
   app.all('/api/imoveis', (req, res) => imoveisHandler(req, res));
   app.all('/api/empreendimentos', (req, res) => empreendimentosHandler(req, res));
+  app.all('/api/geocode', (req, res) => geocodeHandler(req, res));
   app.all('/api/landingpages', (req, res) => landingpagesHandler(req, res));
   app.all('/api/leads', (req, res) => leadsHandler(req, res));
   app.all('/api/analytics', (req, res) => analyticsHandler(req, res));

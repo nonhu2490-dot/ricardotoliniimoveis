@@ -22,6 +22,8 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       stored.nomeComercial === 'Ricardo Tolini — Imóveis';
     const isLegacyTheme = stored?.temaCustom?.corFundo === '#FAF7F1';
 
+    const defaultMenus = defaults.siteMenus!;
+    const storedMenus = stored?.siteMenus;
     const config: BrokerConfig = {
       ...defaults,
       ...stored,
@@ -29,8 +31,17 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       logoUrl: stored?.logoUrl || defaults.logoUrl,
       logoTemTransparencia: stored?.logoUrl ? stored.logoTemTransparencia : true,
       fotoCorretorUrl: stored?.fotoCorretorUrl || defaults.fotoCorretorUrl,
+      enderecoEscritorio: stored?.enderecoEscritorio?.trim() || defaults.enderecoEscritorio,
       temaCustom: isLegacyTheme || !stored?.temaCustom ? defaults.temaCustom : stored.temaCustom,
       marcaDagua: { ...defaults.marcaDagua, ...(stored?.marcaDagua || {}) },
+      siteMenus: {
+        topMenu: storedMenus?.topMenu ?? defaultMenus.topMenu,
+        showVisitButton: storedMenus?.showVisitButton ?? defaultMenus.showVisitButton,
+        visitButtonLabel: storedMenus?.visitButtonLabel || defaultMenus.visitButtonLabel,
+        searchPurposes: storedMenus?.searchPurposes ?? defaultMenus.searchPurposes,
+        searchPropertyTypes: storedMenus?.searchPropertyTypes ?? defaultMenus.searchPropertyTypes,
+        searchShortcuts: storedMenus?.searchShortcuts ?? defaultMenus.searchShortcuts,
+      },
     };
     return res.status(200).json({
       config,

@@ -72,6 +72,7 @@ import {
   type WatermarkPosition,
 } from '../../types/realestate';
 import { DevelopmentFormModal } from './DevelopmentFormModal';
+import { MenuSettingsEditor } from './MenuSettingsEditor';
 import { PropertyFormModal } from './PropertyFormModal';
 
 interface AdminPanelProps {
@@ -90,6 +91,7 @@ type AdminTab =
   | 'empreendimentos'
   | 'landingpages'
   | 'leads'
+  | 'menus'
   | 'configuracoes';
 
 type ConfigSection = 'identidade' | 'watermark' | 'hero' | 'tema' | 'integracoes';
@@ -550,6 +552,7 @@ export function AdminPanel({
               ['empreendimentos', `Empreendimentos (${developments.length})`],
               ['landingpages', `Landing Pages (${landingPages.length})`],
               ['leads', `Leads (${leads.length})`],
+              ['menus', 'Menus do Site'],
               ['configuracoes', 'Configurações & Marca d’Água'],
             ] as Array<[AdminTab, string]>
           ).map(([id, label]) => (
@@ -1151,6 +1154,20 @@ export function AdminPanel({
               </div>
             )}
 
+            {/* MENUS EDITÁVEIS */}
+            {tab === 'menus' && (
+              <MenuSettingsEditor
+                value={cfgDraft.siteMenus}
+                saving={savingConfig}
+                onChange={(nextMenus) => setCfgDraft({ ...cfgDraft, siteMenus: nextMenus })}
+                onSave={(nextMenus) => {
+                  const nextCfg = { ...cfgDraft, siteMenus: nextMenus };
+                  setCfgDraft(nextCfg);
+                  handleSaveConfig(nextCfg);
+                }}
+              />
+            )}
+
             {/* CONFIGURAÇÕES & MARCA D'ÁGUA */}
             {tab === 'configuracoes' && (
               <div className="space-y-6">
@@ -1225,6 +1242,20 @@ export function AdminPanel({
                           value={cfgDraft.cidadeRegioes}
                           onChange={(e) => setCfgDraft({ ...cfgDraft, cidadeRegioes: e.target.value })}
                           placeholder="Informe cidade/regiões"
+                          className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8A8378] mb-1">
+                          Endereço do Escritório (Google Maps)
+                        </label>
+                        <input
+                          type="text"
+                          value={cfgDraft.enderecoEscritorio || ''}
+                          onChange={(e) =>
+                            setCfgDraft({ ...cfgDraft, enderecoEscritorio: e.target.value })
+                          }
+                          placeholder="Ex.: Rua 8, 507, Centro, Rio Claro - SP"
                           className="w-full min-h-[42px] px-3.5 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm"
                         />
                       </div>

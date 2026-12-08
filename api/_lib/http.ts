@@ -71,22 +71,26 @@ export function parseCurrencyNumber(val: unknown): number | undefined {
   const trimmed = val.replace(/[^\d.,]/g, '').trim();
   if (!trimmed) return undefined;
 
+  if (/^\d{1,3}([.,]\d{3})+$/.test(trimmed)) {
+    const num = Number(trimmed.replace(/[.,]/g, ''));
+    return Number.isFinite(num) && num >= 0 ? Math.round(num * 100) / 100 : undefined;
+  }
+
+  const lastSepIdx = Math.max(trimmed.lastIndexOf(','), trimmed.lastIndexOf('.'));
   let normalized: string;
-  if (trimmed.includes(',')) {
-    const lastComma = trimmed.lastIndexOf(',');
-    const intPart = trimmed.slice(0, lastComma).replace(/[.,]/g, '');
-    const decPart = trimmed.slice(lastComma + 1).replace(/\D/g, '');
-    normalized = decPart ? `${intPart || '0'}.${decPart}` : intPart || '0';
-  } else if (/^\d{1,3}(\.\d{3})+$/.test(trimmed)) {
-    normalized = trimmed.replace(/\./g, '');
+  if (lastSepIdx === -1) {
+    normalized = trimmed;
   } else {
-    const lastDot = trimmed.lastIndexOf('.');
-    if (lastDot !== -1) {
-      const intPart = trimmed.slice(0, lastDot).replace(/\./g, '');
-      const decPart = trimmed.slice(lastDot + 1).replace(/\D/g, '');
-      normalized = decPart ? `${intPart || '0'}.${decPart}` : intPart || '0';
+    const before = trimmed.slice(0, lastSepIdx).replace(/[.,]/g, '');
+    const after = trimmed.slice(lastSepIdx + 1).replace(/\D/g, '');
+    if (after.length === 0) {
+      normalized = before || '0';
+    } else if (after.length <= 2) {
+      normalized = `${before || '0'}.${after}`;
+    } else if (after.length === 3 && before.length > 0) {
+      normalized = `${before}${after}`;
     } else {
-      normalized = trimmed;
+      normalized = `${before || '0'}.${after.slice(0, 2)}`;
     }
   }
 

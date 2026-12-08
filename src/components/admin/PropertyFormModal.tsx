@@ -484,12 +484,33 @@ export function PropertyFormModal({
                 onChange={(e) => setTipo(e.target.value as Property['tipo'])}
                 className="w-full min-h-[42px] px-3 bg-[#FAF7F1] border border-[#EFE7DA] text-sm"
               >
-                <option value="casa">Casa</option>
-                <option value="apartamento">Apartamento</option>
-                <option value="cobertura">Cobertura</option>
-                <option value="terreno">Terreno</option>
-                <option value="comercial">Comercial</option>
-                <option value="rural">Rural</option>
+                {(() => {
+                  const configured = config.siteMenus?.searchPropertyTypes || [];
+                  const defaults = [
+                    { value: 'casa', label: 'Casa' },
+                    { value: 'apartamento', label: 'Apartamento' },
+                    { value: 'cobertura', label: 'Cobertura' },
+                    { value: 'terreno', label: 'Terreno' },
+                    { value: 'comercial', label: 'Comercial' },
+                    { value: 'rural', label: 'Rural' },
+                  ];
+                  const base = configured.length > 0 ? configured : defaults;
+                  const seen = new Set<string>();
+                  const options = base.filter((opt) => {
+                    const key = opt.value.toLowerCase();
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                  });
+                  if (tipo && !seen.has(tipo.toLowerCase())) {
+                    options.unshift({ value: tipo, label: tipo });
+                  }
+                  return options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ));
+                })()}
               </select>
             </div>
             <div>
@@ -510,8 +531,9 @@ export function PropertyFormModal({
                 className="w-full min-h-[42px] px-3 bg-[#FAF7F1] border border-[#EFE7DA] text-sm tabular-nums disabled:opacity-50"
               />
               {!sobConsulta && (parseCurrencyInput(preco) ?? 0) > 0 && (
-                <p className="mt-1 text-[11px] font-medium text-[#B08D4C] tabular-nums">
-                  Exibição no site: {formatBRL(parseCurrencyInput(preco))}
+                <p className="mt-1 text-xs font-medium text-[#6B645A] tabular-nums">
+                  Será exibido no site:{' '}
+                  <strong className="text-[#BB141A]">{formatBRL(parseCurrencyInput(preco))}</strong>
                 </p>
               )}
               <label className="mt-1.5 inline-flex items-center gap-2 text-xs text-[#8A8378] cursor-pointer">

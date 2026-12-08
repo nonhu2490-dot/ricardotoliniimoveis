@@ -1,4 +1,4 @@
-import { Lock } from 'lucide-react';
+import { Lock, MapPin } from 'lucide-react';
 import { buildWhatsAppLink, trackAnalyticsEvent } from '../lib/api';
 import type { BrokerConfig } from '../types/realestate';
 
@@ -47,6 +47,19 @@ export function Footer({ config, onNavigate, onSelectPurpose }: FooterProps) {
             <p className="text-xs uppercase tracking-[0.14em] text-[#6B7280] font-semibold">
               {config.nomeCorretor} · Corretor de Imóveis
               {config.creci ? ` · CRECI ${config.creci}` : ''}
+            </p>
+            <p className="flex items-start gap-2 text-sm text-[#404040]">
+              <MapPin className="w-4 h-4 text-[#BB141A] shrink-0 mt-0.5" />
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                  config.enderecoEscritorio?.trim() || 'Rua 8, 507, Centro, Rio Claro - SP'
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#BB141A] transition-colors"
+              >
+                {config.enderecoEscritorio?.trim() || 'Rua 8, 507, Centro, Rio Claro - SP'}
+              </a>
             </p>
             {config.cidadeRegioes && (
               <p className="text-sm text-[#6B7280]">{config.cidadeRegioes}</p>

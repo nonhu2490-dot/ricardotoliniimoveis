@@ -138,6 +138,52 @@ export interface TestimonialItem {
   autorizado: boolean;
 }
 
+export type TopMenuActionType = 'finalidade' | 'secao' | 'url';
+
+export interface TopMenuItem {
+  id: string;
+  label: string;
+  enabled: boolean;
+  actionType: TopMenuActionType;
+  target: string;
+}
+
+export type SearchPurposeMode = 'todos' | 'venda' | 'aluguel' | 'temporada' | 'novos' | 'codigo';
+
+export interface SearchPurposeOption {
+  id: string;
+  label: string;
+  enabled: boolean;
+  mode: SearchPurposeMode;
+}
+
+export interface SearchPropertyTypeOption {
+  id: string;
+  label: string;
+  value: string;
+  category: string;
+  enabled: boolean;
+}
+
+export type SearchShortcutAction = 'codigo' | 'permuta' | 'lancamentos' | 'destaque' | 'url';
+
+export interface SearchShortcutOption {
+  id: string;
+  label: string;
+  enabled: boolean;
+  actionType: SearchShortcutAction;
+  target?: string;
+}
+
+export interface SiteMenusSettings {
+  topMenu: TopMenuItem[];
+  showVisitButton: boolean;
+  visitButtonLabel: string;
+  searchPurposes: SearchPurposeOption[];
+  searchPropertyTypes: SearchPropertyTypeOption[];
+  searchShortcuts: SearchShortcutOption[];
+}
+
 export interface BrokerConfig {
   nomeCorretor: string;
   nomeComercial: string;
@@ -150,6 +196,7 @@ export interface BrokerConfig {
   instagramUrl: string;
   instagramHandle: string;
   cidadeRegioes: string;
+  enderecoEscritorio?: string;
   bio: string;
   textoInstitucional: string;
   dominio: string;
@@ -166,6 +213,7 @@ export interface BrokerConfig {
   temaCustom: ThemePalette;
   marcaDagua: WatermarkSettings;
   integracoes: IntegrationsSettings;
+  siteMenus?: SiteMenusSettings;
   diferenciais: DifferentialItem[];
   depoimentos: TestimonialItem[];
   updatedAt: string;
@@ -196,7 +244,7 @@ export interface DocumentItem {
 }
 
 export type PropertyPurpose = 'venda' | 'aluguel' | 'temporada';
-export type PropertyType = 'casa' | 'apartamento' | 'cobertura' | 'terreno' | 'comercial' | 'rural';
+export type PropertyType = string;
 export type VirtualTourType = 'nenhum' | 'fotografico' | '360' | '3d';
 
 export interface Property {
@@ -358,6 +406,65 @@ export interface BackupEntry {
   itemCount: number;
 }
 
+export function createDefaultSiteMenusSettings(): SiteMenusSettings {
+  return {
+    topMenu: [
+      { id: 'nav-comprar', label: 'Comprar', enabled: true, actionType: 'finalidade', target: 'venda' },
+      { id: 'nav-alugar', label: 'Alugar', enabled: true, actionType: 'finalidade', target: 'aluguel' },
+      {
+        id: 'nav-empreendimentos',
+        label: 'Empreendimentos',
+        enabled: true,
+        actionType: 'secao',
+        target: 'empreendimentos',
+      },
+      { id: 'nav-assessoria', label: 'Assessoria', enabled: true, actionType: 'secao', target: 'assessoria' },
+      { id: 'nav-sobre', label: 'Sobre', enabled: true, actionType: 'secao', target: 'sobre' },
+      {
+        id: 'nav-atendimento',
+        label: 'Atendimento',
+        enabled: true,
+        actionType: 'secao',
+        target: 'atendimento',
+      },
+    ],
+    showVisitButton: true,
+    visitButtonLabel: 'Agendar Visita',
+    searchPurposes: [
+      { id: 'purp-todos', label: 'Todos', enabled: true, mode: 'todos' },
+      { id: 'purp-comprar', label: 'Comprar', enabled: true, mode: 'venda' },
+      { id: 'purp-alugar', label: 'Alugar', enabled: true, mode: 'aluguel' },
+      { id: 'purp-novos', label: 'Novos', enabled: true, mode: 'novos' },
+      { id: 'purp-codigo', label: 'Código', enabled: true, mode: 'codigo' },
+    ],
+    searchPropertyTypes: [
+      { id: 'type-apartamento', label: 'Apartamento', value: 'apartamento', category: 'Residencial', enabled: true },
+      {
+        id: 'type-apto-duplex',
+        label: 'Apartamento duplex',
+        value: 'apartamento-duplex',
+        category: 'Residencial',
+        enabled: true,
+      },
+      { id: 'type-area', label: 'Área', value: 'area', category: 'Residencial', enabled: true },
+      { id: 'type-casa', label: 'Casa', value: 'casa', category: 'Residencial', enabled: true },
+      { id: 'type-chacara', label: 'Chácara', value: 'chacara', category: 'Residencial', enabled: true },
+      { id: 'type-cobertura', label: 'Cobertura', value: 'cobertura', category: 'Residencial', enabled: true },
+      { id: 'type-condominio', label: 'Condomínio', value: 'condominio', category: 'Residencial', enabled: true },
+      { id: 'type-terreno', label: 'Terreno', value: 'terreno', category: 'Residencial', enabled: true },
+      { id: 'type-comercial', label: 'Comercial', value: 'comercial', category: 'Comercial', enabled: true },
+      { id: 'type-galpao', label: 'Galpão', value: 'galpao', category: 'Comercial', enabled: true },
+      { id: 'type-sala', label: 'Sala Comercial', value: 'sala-comercial', category: 'Comercial', enabled: true },
+      { id: 'type-rural', label: 'Rural', value: 'rural', category: 'Rural', enabled: true },
+    ],
+    searchShortcuts: [
+      { id: 'sc-codigo', label: 'Busca por código', enabled: true, actionType: 'codigo' },
+      { id: 'sc-permuta', label: 'Troca e Permuta', enabled: true, actionType: 'permuta' },
+      { id: 'sc-lancamentos', label: 'Lançamentos', enabled: true, actionType: 'lancamentos' },
+    ],
+  };
+}
+
 export function createInitialBrokerConfig(): BrokerConfig {
   return {
     nomeCorretor: 'Ricardo Tolini',
@@ -371,6 +478,7 @@ export function createInitialBrokerConfig(): BrokerConfig {
     instagramUrl: 'https://www.instagram.com/ricardo_tolini/',
     instagramHandle: '@ricardo_tolini',
     cidadeRegioes: '',
+    enderecoEscritorio: 'Rua 8, 507, Centro, Rio Claro - SP',
     bio: '',
     textoInstitucional:
       'Seu sonho, nosso compromisso. Consultoria imobiliária de alto padrão com seleção criteriosa, vídeo real dos imóveis e negociação direta.',
@@ -400,6 +508,7 @@ export function createInitialBrokerConfig(): BrokerConfig {
       searchConsoleMeta: '',
       googleAdsId: '',
     },
+    siteMenus: createDefaultSiteMenusSettings(),
     diferenciais: [],
     depoimentos: [],
     updatedAt: new Date().toISOString(),

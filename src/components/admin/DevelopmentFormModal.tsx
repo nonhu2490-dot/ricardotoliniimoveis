@@ -294,8 +294,11 @@ export function DevelopmentFormModal({
                 className="w-full min-h-[42px] px-3 bg-[#FAF7F1] border border-[#EFE7DA] text-sm tabular-nums disabled:opacity-50"
               />
               {!sobConsulta && (parseCurrencyInput(precoAPartir) ?? 0) > 0 && (
-                <p className="mt-1 text-[11px] font-medium text-[#B08D4C] tabular-nums">
-                  Exibição no site: {formatBRL(parseCurrencyInput(precoAPartir))}
+                <p className="mt-1 text-xs font-medium text-[#6B645A] tabular-nums">
+                  Será exibido no site:{' '}
+                  <strong className="text-[#BB141A]">
+                    {formatBRL(parseCurrencyInput(precoAPartir))}
+                  </strong>
                 </p>
               )}
               <label className="mt-1 inline-flex items-center gap-2 text-xs text-[#8A8378]">

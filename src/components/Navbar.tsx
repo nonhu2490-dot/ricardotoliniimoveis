@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import { CalendarCheck2, Menu, X } from 'lucide-react';
-import type { BrokerConfig } from '../types/realestate';
+import {
+  createDefaultSiteMenusSettings,
+  type BrokerConfig,
+  type TopMenuItem,
+} from '../types/realestate';
 
 interface NavbarProps {
   config: BrokerConfig;
@@ -21,6 +25,19 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const siteName = config.nomeComercial || 'Imóveis Tolini';
+  const menus = config.siteMenus || createDefaultSiteMenusSettings();
+  const visibleItems = (menus.topMenu || []).filter((item) => {
+    if (!item.enabled) return false;
+    if (
+      item.id === 'nav-empreendimentos' &&
+      item.actionType === 'secao' &&
+      item.target === 'empreendimentos' &&
+      !hasDevelopments
+    ) {
+      return true;
+    }
+    return true;
+  });
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -30,19 +47,40 @@ export function Navbar({
 
   const scrollToSection = (sectionId: string) => {
     setMobileOpen(false);
+    const tryScroll = () => {
+      const el =
+        document.getElementById(sectionId) ||
+        (sectionId === 'empreendimentos' ? document.getElementById('portfolio') : null);
+      el?.scrollIntoView({ behavior: 'smooth' });
+    };
+
     if (window.location.pathname !== '/') {
       onNavigate('/');
-      window.setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 120);
+      window.setTimeout(tryScroll, 140);
       return;
     }
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    tryScroll();
   };
 
-  const handlePurposeNav = (purpose: string) => {
+  const handleItemClick = (item: TopMenuItem) => {
     setMobileOpen(false);
-    onSelectPurpose(purpose);
+    if (item.actionType === 'finalidade') {
+      onSelectPurpose(item.target || 'todos');
+      return;
+    }
+    if (item.actionType === 'secao') {
+      scrollToSection(item.target || 'portfolio');
+      return;
+    }
+    const url = (item.target || '').trim();
+    if (!url) return;
+    if (url.startsWith('/')) {
+      onNavigate(url);
+      return;
+    }
+    if (/^https?:\/\//i.test(url)) {
+      window.location.assign(url);
+    }
   };
 
   return (
@@ -76,70 +114,38 @@ export function Navbar({
           </span>
         </a>
 
-        {/* Zone 2: Clean single-line navigation links */}
+        {/* Zone 2: Editable navigation links */}
         <nav
           aria-label="Navegação principal"
           className="hidden lg:flex items-center gap-6 text-[13px] font-semibold text-[#404040]"
         >
-          <button
-            type="button"
-            onClick={() => handlePurposeNav('venda')}
-            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Comprar
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePurposeNav('aluguel')}
-            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Alugar
-          </button>
-          {hasDevelopments && (
+          {visibleItems.map((item) => (
             <button
+              key={item.id}
               type="button"
-              onClick={() => scrollToSection('empreendimentos')}
+              onClick={() => handleItemClick(item)}
               className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Empreendimentos
+              {item.label}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => scrollToSection('assessoria')}
-            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Assessoria
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('sobre')}
-            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Sobre
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('atendimento')}
-            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            Atendimento
-          </button>
+          ))}
         </nav>
 
         {/* Zone 3: Rounded Primary Action Button */}
         <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onVisitClick();
-            }}
-            className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.12em] hover:bg-[#991015] transition-colors shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <CalendarCheck2 className="w-3.5 h-3.5" />
-            Agendar Visita
-          </button>
+          {menus.showVisitButton !== false && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onVisitClick();
+              }}
+              className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.12em] hover:bg-[#991015] transition-colors shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <CalendarCheck2 className="w-3.5 h-3.5" />
+              {menus.visitButtonLabel || 'Agendar Visita'}
+            </button>
+          )}
           <button
             type="button"
             aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
@@ -154,60 +160,28 @@ export function Navbar({
       {/* Mobile Menu Drawer */}
       {mobileOpen && (
         <div className="lg:hidden bg-white border-b border-[#EAEAEA] px-5 py-5 flex flex-col gap-1 shadow-md">
-          <button
-            type="button"
-            onClick={() => handlePurposeNav('venda')}
-            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
-          >
-            Comprar
-          </button>
-          <button
-            type="button"
-            onClick={() => handlePurposeNav('aluguel')}
-            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
-          >
-            Alugar
-          </button>
-          {hasDevelopments && (
+          {visibleItems.map((item) => (
             <button
+              key={item.id}
               type="button"
-              onClick={() => scrollToSection('empreendimentos')}
+              onClick={() => handleItemClick(item)}
               className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
             >
-              Empreendimentos
+              {item.label}
+            </button>
+          ))}
+          {menus.showVisitButton !== false && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                onVisitClick();
+              }}
+              className="mt-3 w-full py-3.5 min-h-[44px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
+            >
+              {menus.visitButtonLabel || 'Agendar Visita'}
             </button>
           )}
-          <button
-            type="button"
-            onClick={() => scrollToSection('assessoria')}
-            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
-          >
-            Assessoria
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('sobre')}
-            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
-          >
-            Sobre
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollToSection('atendimento')}
-            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
-          >
-            Atendimento
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileOpen(false);
-              onVisitClick();
-            }}
-            className="mt-3 w-full py-3.5 min-h-[44px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
-          >
-            Agendar Visita
-          </button>
         </div>
       )}
     </header>
