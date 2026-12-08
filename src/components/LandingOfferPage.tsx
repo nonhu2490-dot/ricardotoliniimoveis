@@ -20,13 +20,15 @@ export function LandingOfferPage({
   config,
   onNavigate,
 }: LandingOfferPageProps) {
+  const siteName = config.nomeComercial || 'Imóveis Tolini';
+
   useEffect(() => {
     window.scrollTo(0, 0);
     if (landing) {
-      document.title = `${landing.titulo} | ${config.nomeCorretor}`;
+      document.title = `${landing.titulo} | ${siteName}`;
       trackAnalyticsEvent('landing_view', landing.slug, window.location.pathname);
     }
-  }, [landing, config.nomeCorretor]);
+  }, [landing, siteName]);
 
   const targetProperty =
     landing?.referenciaTipo === 'imovel'
@@ -40,15 +42,17 @@ export function LandingOfferPage({
   if (!landing || landing.status !== 'publicado' || (!targetProperty && !targetDevelopment)) {
     return (
       <main className="min-h-[75vh] pt-28 pb-20 px-5 sm:px-8 max-w-4xl mx-auto flex flex-col justify-center">
-        <p className="text-xs uppercase tracking-[0.18em] text-[#8A8378]">Oferta encerrada</p>
-        <h1 className="mt-3 font-display text-4xl text-[#14161A]">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BB141A]">
+          Oferta encerrada
+        </p>
+        <h1 className="mt-3 font-display font-bold text-3xl sm:text-4xl text-[#1F242B]">
           Esta página de apresentação não está publicada no momento.
         </h1>
         <div className="mt-8">
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-full bg-[#14161A] text-[#FAF7F1] text-xs uppercase tracking-[0.18em] cursor-pointer"
+            className="inline-flex items-center gap-2 px-6 min-h-[44px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer hover:bg-[#991015] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Ir para o portfólio
@@ -60,7 +64,9 @@ export function LandingOfferPage({
 
   const fotos = targetProperty ? targetProperty.fotos : targetDevelopment!.fotos;
   const videoUrl = targetProperty ? targetProperty.videoUrl : targetDevelopment!.videoUrl;
-  const videoDuracao = targetProperty ? targetProperty.videoDuracao : targetDevelopment!.videoDuracao;
+  const videoDuracao = targetProperty
+    ? targetProperty.videoDuracao
+    : targetDevelopment!.videoDuracao;
   const descricao = targetProperty ? targetProperty.descricao : targetDevelopment!.descricao;
   const priceLabel = targetProperty
     ? formatBRL(targetProperty.preco, targetProperty.sobConsulta)
@@ -70,32 +76,34 @@ export function LandingOfferPage({
 
   const waUrl = buildWhatsAppLink(
     config,
-    `Olá ${config.nomeCorretor}, vi a apresentação "${landing.titulo}" e gostaria de atendimento.`
+    `Olá ${config.nomeCorretor}, vi a apresentação "${landing.titulo}" na ${siteName} e gostaria de atendimento.`
   );
 
   return (
-    <main className="pt-24 sm:pt-28 pb-24 px-5 sm:px-8 max-w-[1280px] mx-auto space-y-14">
-      <div className="border-b border-[#EFE7DA] pb-8 space-y-4">
-        <p className="text-[11px] uppercase tracking-[0.18em] text-[#B08D4C]">
-          Apresentação Exclusiva · {config.nomeCorretor}
+    <main className="pt-24 sm:pt-28 pb-24 px-4 sm:px-8 max-w-[1280px] mx-auto space-y-12">
+      <div className="border-b border-[#EAEAEA] pb-8 space-y-4">
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BB141A]">
+          Apresentação Exclusiva · {siteName}
         </p>
-        <h1 className="font-display text-4xl sm:text-6xl text-[#14161A] max-w-4xl text-balance leading-[1.05]">
+        <h1 className="font-display font-bold text-3xl sm:text-5xl text-[#1F242B] max-w-4xl text-balance leading-[1.08]">
           {landing.titulo}
         </h1>
         {landing.subtitulo && (
-          <p className="text-base sm:text-lg text-[#8A8378] max-w-2xl leading-relaxed">
+          <p className="text-base sm:text-lg text-[#6B7280] max-w-2xl leading-relaxed">
             {landing.subtitulo}
           </p>
         )}
         <div className="pt-2 flex flex-wrap items-center gap-4">
-          <span className="font-display text-3xl text-[#B08D4C] tabular-nums">{priceLabel}</span>
+          <span className="font-display font-bold text-3xl text-[#BB141A] tabular-nums">
+            {priceLabel}
+          </span>
           {waUrl && (
             <a
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackAnalyticsEvent('whatsapp_click', landing.slug, 'landing_page')}
-              className="inline-flex items-center px-6 min-h-[44px] rounded-full bg-[#14161A] text-[#FAF7F1] text-xs uppercase tracking-[0.18em] hover:bg-[#B08D4C]"
+              className="inline-flex items-center px-6 min-h-[44px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#991015] transition-colors shadow-xs"
             >
               {landing.ctaTexto || 'Falar no WhatsApp'}
             </a>
@@ -113,14 +121,14 @@ export function LandingOfferPage({
             config={config}
           />
           {descricao && (
-            <div className="text-base text-[#14161A] leading-relaxed whitespace-pre-line border-t border-[#EFE7DA] pt-6">
+            <div className="text-base text-[#1F242B] leading-relaxed whitespace-pre-line border-t border-[#EAEAEA] pt-6">
               {descricao}
             </div>
           )}
         </div>
 
         <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A8378]">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B7280]">
             {landing.ctaTexto || 'Solicitar atendimento'}
           </p>
           <LeadForm

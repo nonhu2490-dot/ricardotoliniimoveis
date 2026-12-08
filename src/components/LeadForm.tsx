@@ -105,14 +105,18 @@ export function LeadForm({
 
   if (sent) {
     return (
-      <div className="rounded-2xl bg-[#FFFDF9] border border-[#B08D4C] p-6 sm:p-8 space-y-3">
-        <div className="flex items-center gap-2.5 text-[#B08D4C]">
+      <div className="rounded-2xl bg-white border border-[#BB141A]/40 p-6 sm:p-8 space-y-3 shadow-xs">
+        <div className="flex items-center gap-2.5 text-[#BB141A]">
           <CheckCircle2 className="w-5 h-5" />
-          <span className="text-xs uppercase tracking-[0.18em]">Solicitação registrada</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.14em]">
+            Solicitação registrada
+          </span>
         </div>
-        <h4 className="font-display text-2xl text-[#14161A]">Obrigado pelo contato, {nome}.</h4>
-        <p className="text-sm text-[#8A8378] leading-relaxed">
-          Sua solicitação foi encaminhada diretamente para atendimento reservado.
+        <h4 className="font-display font-bold text-2xl text-[#1F242B]">
+          Obrigado pelo contato, {nome}.
+        </h4>
+        <p className="text-sm text-[#6B7280] leading-relaxed">
+          Sua solicitação foi encaminhada diretamente para atendimento reservado da Imóveis Tolini.
         </p>
         <button
           type="button"
@@ -124,7 +128,7 @@ export function LeadForm({
             setMensagem('');
             setConsentimentoLgpd(false);
           }}
-          className="px-5 py-2.5 rounded-full border border-[#EFE7DA] bg-[#FAF7F1] text-xs uppercase tracking-[0.18em] text-[#14161A] hover:border-[#B08D4C] cursor-pointer"
+          className="px-5 py-2.5 rounded-full border border-[#EAEAEA] bg-[#F7F8FA] text-xs font-semibold uppercase tracking-[0.14em] text-[#1F242B] hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer"
         >
           Enviar nova mensagem
         </button>
@@ -133,7 +137,10 @@ export function LeadForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl bg-[#FFFDF9] border border-[#EFE7DA] p-6 sm:p-8 space-y-5">
+    <form
+      onSubmit={handleSubmit}
+      className="rounded-2xl bg-white border border-[#EAEAEA] p-6 sm:p-8 space-y-5 shadow-xs"
+    >
       {/* Honeypot anti-spam */}
       <div className="hidden" aria-hidden="true">
         <label>
@@ -150,7 +157,7 @@ export function LeadForm({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.18em] text-[#8A8378] mb-2">
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] mb-2">
             Nome completo *
           </label>
           <input
@@ -159,11 +166,11 @@ export function LeadForm({
             value={nome}
             onChange={(e) => setNome(e.target.value)}
             placeholder="Seu nome"
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm text-[#14161A] focus:outline-none focus:border-[#B08D4C]"
+            className="w-full min-h-[44px] px-4 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B] focus:outline-none focus:border-[#BB141A]"
           />
         </div>
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.18em] text-[#8A8378] mb-2">
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] mb-2">
             Telefone / WhatsApp *
           </label>
           <input
@@ -172,14 +179,14 @@ export function LeadForm({
             value={telefone}
             onChange={(e) => setTelefone(e.target.value)}
             placeholder="(00) 00000-0000"
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm text-[#14161A] focus:outline-none focus:border-[#B08D4C]"
+            className="w-full min-h-[44px] px-4 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B] focus:outline-none focus:border-[#BB141A]"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.18em] text-[#8A8378] mb-2">
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] mb-2">
             E-mail
           </label>
           <input
@@ -187,17 +194,17 @@ export function LeadForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="seu@email.com"
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm text-[#14161A] focus:outline-none focus:border-[#B08D4C]"
+            className="w-full min-h-[44px] px-4 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B] focus:outline-none focus:border-[#BB141A]"
           />
         </div>
         <div>
-          <label className="block text-[11px] uppercase tracking-[0.18em] text-[#8A8378] mb-2">
+          <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] mb-2">
             Objetivo
           </label>
           <select
             value={interesse}
             onChange={(e) => setInteresse(e.target.value as Lead['interesse'])}
-            className="w-full min-h-[44px] px-4 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm text-[#14161A] focus:outline-none focus:border-[#B08D4C]"
+            className="w-full min-h-[44px] px-4 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B] focus:outline-none focus:border-[#BB141A]"
           >
             <option value="visita">Agendar visita</option>
             <option value="comprar">Comprar imóvel</option>
@@ -211,7 +218,7 @@ export function LeadForm({
       </div>
 
       <div>
-        <label className="block text-[11px] uppercase tracking-[0.18em] text-[#8A8378] mb-2">
+        <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#6B7280] mb-2">
           Mensagem
         </label>
         <textarea
@@ -219,23 +226,24 @@ export function LeadForm({
           value={mensagem}
           onChange={(e) => setMensagem(e.target.value)}
           placeholder="Descreva sua preferência de horário ou dúvida..."
-          className="w-full p-4 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm text-[#14161A] focus:outline-none focus:border-[#B08D4C]"
+          className="w-full p-4 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B] focus:outline-none focus:border-[#BB141A]"
         />
       </div>
 
-      <label className="flex items-start gap-3 text-xs text-[#8A8378] cursor-pointer">
+      <label className="flex items-start gap-3 text-xs text-[#6B7280] cursor-pointer">
         <input
           type="checkbox"
           checked={consentimentoLgpd}
           onChange={(e) => setConsentimentoLgpd(e.target.checked)}
-          className="mt-0.5 w-4 h-4 accent-[#B08D4C]"
+          className="mt-0.5 w-4 h-4 accent-[#BB141A]"
         />
         <span>
-          Autorizo o tratamento dos meus dados exclusivamente para retorno deste atendimento, conforme a{' '}
+          Autorizo o tratamento dos meus dados exclusivamente para retorno deste atendimento,
+          conforme a{' '}
           <button
             type="button"
             onClick={onOpenPrivacy}
-            className="underline text-[#14161A] hover:text-[#B08D4C] cursor-pointer"
+            className="underline text-[#1F242B] hover:text-[#BB141A] cursor-pointer"
           >
             Política de Privacidade (LGPD)
           </button>
@@ -244,7 +252,10 @@ export function LeadForm({
       </label>
 
       {error && (
-        <p role="alert" className="text-xs text-[#8C2F2F] bg-[#FBF2F2] border border-[#E5C5C5] rounded-xl px-3 py-2">
+        <p
+          role="alert"
+          className="text-xs text-[#BB141A] bg-[#FEF2F2] border border-[#FECACA] rounded-xl px-3 py-2"
+        >
           {error}
         </p>
       )}
@@ -252,7 +263,7 @@ export function LeadForm({
       <button
         type="submit"
         disabled={submitting}
-        className="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#14161A] text-[#FAF7F1] text-xs uppercase tracking-[0.18em] hover:bg-[#B08D4C] transition-colors disabled:opacity-60 cursor-pointer"
+        className="w-full min-h-[48px] px-6 py-3 rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#991015] transition-colors disabled:opacity-60 cursor-pointer shadow-xs"
       >
         {submitting ? 'Enviando...' : 'Enviar solicitação'}
       </button>

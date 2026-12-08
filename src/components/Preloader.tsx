@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import gsap from 'gsap';
 
 interface PreloaderProps {
+  siteName?: string;
   brokerName: string;
   creci?: string;
   onComplete?: () => void;
@@ -10,7 +11,7 @@ interface PreloaderProps {
 const useIsomorphicLayoutEffect =
   typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
-export function Preloader({ brokerName, creci, onComplete }: PreloaderProps) {
+export function Preloader({ siteName = 'Imóveis Tolini', brokerName, creci, onComplete }: PreloaderProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const completedRef = useRef(false);
@@ -346,16 +347,16 @@ export function Preloader({ brokerName, creci, onComplete }: PreloaderProps) {
         unlockPointer ? 'pointer-events-none' : ''
       }`}
     >
-      {/* Dual light ivory curtains (open sky transition without any square/circle box) */}
-      <div className="preloader-curtain-top absolute inset-x-0 top-0 h-1/2 bg-[#FAF7F1] will-change-transform" />
-      <div className="preloader-curtain-bottom absolute inset-x-0 bottom-0 h-1/2 bg-[#FAF7F1] will-change-transform" />
+      {/* Dual crisp white curtains (open sky transition without any square/circle box) */}
+      <div className="preloader-curtain-top absolute inset-x-0 top-0 h-1/2 bg-white will-change-transform" />
+      <div className="preloader-curtain-bottom absolute inset-x-0 bottom-0 h-1/2 bg-white will-change-transform" />
 
       {/* Open sunlit golden-hour atmosphere filling the space organically */}
       <div
         className="arch-sky-wash pointer-events-none absolute inset-0 opacity-0 will-change-transform"
         style={{
           background:
-            'radial-gradient(ellipse 75% 58% at 50% 42%, rgba(216,184,106,0.22) 0%, rgba(239,231,218,0.28) 38%, rgba(250,247,241,0) 76%)',
+            'radial-gradient(ellipse 75% 58% at 50% 42%, rgba(189,151,90,0.16) 0%, rgba(247,248,250,0.5) 42%, rgba(255,255,255,0) 76%)',
         }}
       />
 
@@ -868,14 +869,14 @@ export function Preloader({ brokerName, creci, onComplete }: PreloaderProps) {
             />
           </div>
 
-          <div className="intro-gold-rule opacity-0 scale-x-0 mx-auto w-56 sm:w-96 h-[1px] bg-gradient-to-r from-transparent via-[#B08D4C] to-transparent origin-center" />
+          <div className="intro-gold-rule opacity-0 scale-x-0 mx-auto w-56 sm:w-96 h-[1.5px] bg-gradient-to-r from-transparent via-[#BB141A] to-transparent origin-center" />
 
-          <p className="intro-meta-line font-display italic text-xl sm:text-3xl text-[#B08D4C] opacity-0">
-            {brokerName} · Seu sonho, nosso compromisso
+          <p className="intro-meta-line font-display font-semibold text-xl sm:text-3xl text-[#1F242B] opacity-0">
+            {siteName} · <span className="text-[#BB141A]">Seu sonho, nosso compromisso</span>
           </p>
 
-          <p className="intro-meta-line text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#8A8378] opacity-0">
-            Corretor de Imóveis{creci ? ` · CRECI ${creci}` : ''}
+          <p className="intro-meta-line text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#6B7280] opacity-0">
+            {brokerName} · Corretor de Imóveis{creci ? ` · CRECI ${creci}` : ''}
           </p>
         </div>
       </div>
@@ -884,7 +885,7 @@ export function Preloader({ brokerName, creci, onComplete }: PreloaderProps) {
       <button
         type="button"
         onClick={handleSkip}
-        className="intro-skip-btn relative z-20 mt-6 sm:mt-0 sm:fixed sm:bottom-7 sm:right-8 rounded-full border border-[#EFE7DA] bg-[#FFFDF9]/90 px-5 py-2 text-[11px] uppercase tracking-[0.22em] text-[#8A8378] hover:text-[#14161A] hover:border-[#B08D4C] transition-colors cursor-pointer"
+        className="intro-skip-btn relative z-20 mt-6 sm:mt-0 sm:fixed sm:bottom-7 sm:right-8 rounded-full border border-[#EAEAEA] bg-white/95 px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6B7280] hover:text-[#BB141A] hover:border-[#BB141A] transition-colors cursor-pointer shadow-xs"
       >
         Pular abertura
       </button>

@@ -105,8 +105,8 @@ export function GalleryAndVideo({
     <div className="space-y-6">
       {/* Real Uploaded Video First */}
       {videoUrl && (
-        <div className="relative rounded-2xl bg-[#FFFDF9] border border-[#EFE7DA] overflow-hidden">
-          <div className="relative aspect-video w-full bg-[#EFE7DA]/40">
+        <div className="relative rounded-2xl bg-white border border-[#EAEAEA] overflow-hidden shadow-xs">
+          <div className="relative aspect-video w-full bg-[#F7F8FA]">
             <video
               ref={videoRef}
               src={videoUrl}
@@ -119,7 +119,7 @@ export function GalleryAndVideo({
                 const dur = (e.currentTarget as HTMLVideoElement).duration;
                 if (Number.isFinite(dur) && dur > 0) setRealDuration(Math.round(dur));
               }}
-              className="w-full h-full object-contain bg-[#FAF7F1]"
+              className="w-full h-full object-contain bg-[#F7F8FA]"
             />
 
             {showWatermarkOnVideo && (
@@ -133,9 +133,11 @@ export function GalleryAndVideo({
             )}
           </div>
 
-          <div className="px-4 py-2.5 border-t border-[#EFE7DA] flex flex-wrap items-center justify-between gap-3 text-xs text-[#8A8378]">
+          <div className="px-4 py-2.5 border-t border-[#EAEAEA] flex flex-wrap items-center justify-between gap-3 text-xs text-[#6B7280]">
             <div className="flex items-center gap-3">
-              <span className="uppercase tracking-[0.16em] text-[#14161A]">Vídeo do imóvel</span>
+              <span className="font-semibold uppercase tracking-[0.14em] text-[#1F242B]">
+                Vídeo do imóvel
+              </span>
               {realDuration > 0 && (
                 <span className="tabular-nums">Duração: {formatDuration(realDuration)}</span>
               )}
@@ -144,7 +146,7 @@ export function GalleryAndVideo({
             <button
               type="button"
               onClick={() => setMuted((m) => !m)}
-              className="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full border border-[#EFE7DA] text-[#14161A] hover:border-[#B08D4C] cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[36px] px-4 rounded-full border border-[#EAEAEA] text-[#1F242B] hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer transition-colors"
             >
               {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
               <span>{muted ? 'Ativar som' : 'Silenciar'}</span>
@@ -157,7 +159,7 @@ export function GalleryAndVideo({
       {sorted.length > 0 && (
         <div className="space-y-3">
           <div
-            className="relative aspect-[16/10] w-full rounded-2xl bg-[#EFE7DA]/40 border border-[#EFE7DA] overflow-hidden"
+            className="relative aspect-[16/10] w-full rounded-2xl bg-[#F7F8FA] border border-[#EAEAEA] overflow-hidden"
             onTouchStart={(e) => {
               touchStartX.current = e.touches[0].clientX;
             }}
@@ -184,7 +186,7 @@ export function GalleryAndVideo({
                   type="button"
                   aria-label="Foto anterior"
                   onClick={prevSlide}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center bg-[#FAF7F1]/90 border border-[#EFE7DA] text-[#14161A] hover:border-[#B08D4C] cursor-pointer"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center bg-white/95 border border-[#EAEAEA] text-[#1F242B] hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer shadow-xs"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
@@ -192,7 +194,7 @@ export function GalleryAndVideo({
                   type="button"
                   aria-label="Próxima foto"
                   onClick={nextSlide}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center bg-[#FAF7F1]/90 border border-[#EFE7DA] text-[#14161A] hover:border-[#B08D4C] cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center bg-white/95 border border-[#EAEAEA] text-[#1F242B] hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer shadow-xs"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -204,7 +206,7 @@ export function GalleryAndVideo({
                 <button
                   type="button"
                   onClick={() => setTourOpen(true)}
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-[#FAF7F1]/95 border border-[#B08D4C] text-[#14161A] text-xs uppercase tracking-[0.16em] hover:bg-[#B08D4C] hover:text-[#FFFDF9] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-white/95 border border-[#BB141A] text-[#BB141A] text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#BB141A] hover:text-white transition-colors cursor-pointer shadow-xs"
                 >
                   <Compass className="w-4 h-4" />
                   Fazer Visita Virtual
@@ -217,13 +219,13 @@ export function GalleryAndVideo({
                   setZoom(1);
                   setLightboxOpen(true);
                 }}
-                className="w-11 h-11 rounded-full flex items-center justify-center bg-[#FAF7F1]/95 border border-[#EFE7DA] text-[#14161A] hover:border-[#B08D4C] cursor-pointer"
+                className="w-11 h-11 rounded-full flex items-center justify-center bg-white/95 border border-[#EAEAEA] text-[#1F242B] hover:border-[#BB141A] hover:text-[#BB141A] cursor-pointer shadow-xs"
               >
                 <Maximize2 className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="absolute bottom-3 left-3 px-3.5 py-1.5 rounded-full bg-[#FAF7F1]/90 border border-[#EFE7DA] text-[11px] uppercase tracking-[0.16em] text-[#14161A] tabular-nums">
+            <div className="absolute bottom-3 left-3 px-3.5 py-1.5 rounded-full bg-white/95 border border-[#EAEAEA] text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1F242B] tabular-nums">
               {activeIndex + 1} / {sorted.length}
               {activePhoto?.ambiente ? ` · ${activePhoto.ambiente}` : ''}
             </div>
@@ -236,8 +238,10 @@ export function GalleryAndVideo({
                   key={foto.id}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
-                  className={`shrink-0 w-24 h-16 rounded-xl overflow-hidden border transition-all cursor-pointer ${
-                    idx === activeIndex ? 'border-[#B08D4C]' : 'border-[#EFE7DA] opacity-70 hover:opacity-100'
+                  className={`shrink-0 w-24 h-16 rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                    idx === activeIndex
+                      ? 'border-[#BB141A]'
+                      : 'border-[#EAEAEA] opacity-70 hover:opacity-100'
                   }`}
                 >
                   <img
@@ -259,10 +263,10 @@ export function GalleryAndVideo({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-[#FAF7F1]/98 flex flex-col justify-between p-4 sm:p-6"
+          className="fixed inset-0 z-50 bg-white/98 flex flex-col justify-between p-4 sm:p-6"
         >
-          <div className="flex items-center justify-between border-b border-[#EFE7DA] pb-3">
-            <span className="text-xs uppercase tracking-[0.18em] text-[#8A8378] tabular-nums">
+          <div className="flex items-center justify-between border-b border-[#EAEAEA] pb-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#6B7280] tabular-nums">
               {title} · {activeIndex + 1} / {sorted.length}
             </span>
             <div className="flex items-center gap-2">
@@ -270,7 +274,7 @@ export function GalleryAndVideo({
                 type="button"
                 aria-label="Diminuir zoom"
                 onClick={() => setZoom((z) => Math.max(1, Number((z - 0.35).toFixed(2))))}
-                className="w-11 h-11 rounded-full flex items-center justify-center border border-[#EFE7DA] bg-[#FFFDF9] cursor-pointer"
+                className="w-11 h-11 rounded-full flex items-center justify-center border border-[#EAEAEA] bg-[#F7F8FA] cursor-pointer"
               >
                 <ZoomOut className="w-4 h-4" />
               </button>
@@ -278,7 +282,7 @@ export function GalleryAndVideo({
                 type="button"
                 aria-label="Aumentar zoom"
                 onClick={() => setZoom((z) => Math.min(2.5, Number((z + 0.35).toFixed(2))))}
-                className="w-11 h-11 rounded-full flex items-center justify-center border border-[#EFE7DA] bg-[#FFFDF9] cursor-pointer"
+                className="w-11 h-11 rounded-full flex items-center justify-center border border-[#EAEAEA] bg-[#F7F8FA] cursor-pointer"
               >
                 <ZoomIn className="w-4 h-4" />
               </button>
@@ -286,7 +290,7 @@ export function GalleryAndVideo({
                 type="button"
                 aria-label="Fechar galeria"
                 onClick={() => setLightboxOpen(false)}
-                className="w-11 h-11 rounded-full flex items-center justify-center border border-[#14161A] bg-[#14161A] text-[#FAF7F1] cursor-pointer"
+                className="w-11 h-11 rounded-full flex items-center justify-center border border-[#BB141A] bg-[#BB141A] text-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -308,14 +312,14 @@ export function GalleryAndVideo({
               <button
                 type="button"
                 onClick={prevSlide}
-                className="px-6 min-h-[44px] rounded-full border border-[#EFE7DA] bg-[#FFFDF9] text-xs uppercase tracking-[0.18em] cursor-pointer"
+                className="px-6 min-h-[44px] rounded-full border border-[#EAEAEA] bg-[#F7F8FA] text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
               >
                 Anterior
               </button>
               <button
                 type="button"
                 onClick={nextSlide}
-                className="px-6 min-h-[44px] rounded-full border border-[#EFE7DA] bg-[#FFFDF9] text-xs uppercase tracking-[0.18em] cursor-pointer"
+                className="px-6 min-h-[44px] rounded-full border border-[#EAEAEA] bg-[#F7F8FA] text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
               >
                 Próxima
               </button>
@@ -329,23 +333,23 @@ export function GalleryAndVideo({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 bg-[#FAF7F1] flex flex-col justify-between p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-white flex flex-col justify-between p-4 sm:p-8"
         >
-          <div className="flex items-center justify-between border-b border-[#EFE7DA] pb-4">
+          <div className="flex items-center justify-between border-b border-[#EAEAEA] pb-4">
             <div>
-              <p className="text-[11px] uppercase tracking-[0.18em] text-[#B08D4C]">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#BB141A]">
                 {tourTipo === '360'
                   ? 'Visita Virtual 360° Panorâmica'
                   : tourTipo === '3d'
                     ? 'Modelo 3D Interativo'
                     : 'Tour Fotográfico por Ambientes'}
               </p>
-              <h3 className="font-display text-2xl text-[#14161A]">{title}</h3>
+              <h3 className="font-display font-bold text-2xl text-[#1F242B]">{title}</h3>
             </div>
             <button
               type="button"
               onClick={() => setTourOpen(false)}
-              className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-full border border-[#14161A] text-xs uppercase tracking-[0.18em] cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 min-h-[44px] rounded-full border border-[#EAEAEA] bg-[#F7F8FA] text-xs font-semibold uppercase tracking-[0.14em] hover:border-[#BB141A] cursor-pointer"
             >
               <X className="w-4 h-4" />
               Fechar
@@ -355,7 +359,7 @@ export function GalleryAndVideo({
           {tourTipo === '360' && tour360Url ? (
             <div className="flex-1 flex flex-col gap-3 my-4">
               <div
-                className="relative flex-1 overflow-hidden rounded-2xl border border-[#EFE7DA] bg-[#EFE7DA]/30 cursor-grab active:cursor-grabbing select-none"
+                className="relative flex-1 overflow-hidden rounded-2xl border border-[#EAEAEA] bg-[#F7F8FA] cursor-grab active:cursor-grabbing select-none"
                 onPointerDown={(e) => {
                   draggingRef.current = { active: true, startX: e.clientX, startPan: panX };
                 }}
@@ -379,7 +383,7 @@ export function GalleryAndVideo({
                     transform: `scale(${panZoom})`,
                   }}
                 />
-                <div className="absolute bottom-4 left-4 px-4 py-1.5 rounded-full bg-[#FAF7F1]/90 border border-[#EFE7DA] text-xs text-[#14161A]">
+                <div className="absolute bottom-4 left-4 px-4 py-1.5 rounded-full bg-white/95 border border-[#EAEAEA] text-xs text-[#1F242B]">
                   Arraste horizontalmente para girar a vista panorâmica 360°
                 </div>
               </div>
@@ -387,37 +391,37 @@ export function GalleryAndVideo({
                 <button
                   type="button"
                   onClick={() => setPanZoom((z) => Math.max(1, Number((z - 0.25).toFixed(2))))}
-                  className="px-5 min-h-[44px] rounded-full border border-[#EFE7DA] bg-[#FFFDF9] text-xs uppercase tracking-[0.16em] cursor-pointer"
+                  className="px-5 min-h-[44px] rounded-full border border-[#EAEAEA] bg-[#F7F8FA] text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
                 >
                   Afastar
                 </button>
                 <button
                   type="button"
                   onClick={() => setPanZoom((z) => Math.min(2.2, Number((z + 0.25).toFixed(2))))}
-                  className="px-5 min-h-[44px] rounded-full border border-[#EFE7DA] bg-[#FFFDF9] text-xs uppercase tracking-[0.16em] cursor-pointer"
+                  className="px-5 min-h-[44px] rounded-full border border-[#EAEAEA] bg-[#F7F8FA] text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
                 >
                   Aproximar
                 </button>
               </div>
             </div>
           ) : tourTipo === '3d' && tour3dUrl ? (
-            <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-[#EFE7DA] bg-[#FFFDF9] p-8 my-4 text-center space-y-4">
-              <p className="font-display text-2xl text-[#14161A]">Arquivo 3D vinculado</p>
-              <p className="text-sm text-[#8A8378] max-w-md">
+            <div className="flex-1 flex flex-col items-center justify-center rounded-2xl border border-[#EAEAEA] bg-[#F7F8FA] p-8 my-4 text-center space-y-4">
+              <p className="font-display font-bold text-2xl text-[#1F242B]">Arquivo 3D vinculado</p>
+              <p className="text-sm text-[#6B7280] max-w-md">
                 Este imóvel possui modelo espacial real cadastrado ({tour3dUrl.split('/').pop()}).
               </p>
               <a
                 href={tour3dUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-7 py-3 rounded-full bg-[#14161A] text-[#FAF7F1] text-xs uppercase tracking-[0.18em]"
+                className="px-7 py-3 rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.14em]"
               >
                 Abrir arquivo 3D
               </a>
             </div>
           ) : (
             <div className="flex-1 flex flex-col gap-4 my-4 min-h-0">
-              <div className="relative flex-1 min-h-0 rounded-2xl border border-[#EFE7DA] bg-[#FFFDF9] flex items-center justify-center overflow-hidden">
+              <div className="relative flex-1 min-h-0 rounded-2xl border border-[#EAEAEA] bg-[#F7F8FA] flex items-center justify-center overflow-hidden">
                 <img
                   src={activePhotoUrl}
                   alt={title}
@@ -425,7 +429,7 @@ export function GalleryAndVideo({
                   className="max-h-full max-w-full object-contain"
                 />
                 {activePhoto?.ambiente && (
-                  <span className="absolute top-4 left-4 px-4 py-1.5 rounded-full bg-[#FAF7F1]/95 border border-[#EFE7DA] text-xs uppercase tracking-[0.18em]">
+                  <span className="absolute top-4 left-4 px-4 py-1.5 rounded-full bg-white/95 border border-[#EAEAEA] text-xs font-semibold uppercase tracking-[0.14em]">
                     {activePhoto.ambiente}
                   </span>
                 )}
@@ -437,15 +441,17 @@ export function GalleryAndVideo({
                     type="button"
                     onClick={() => setActiveIndex(idx)}
                     className={`shrink-0 px-3 py-2 rounded-xl border text-left cursor-pointer ${
-                      idx === activeIndex ? 'border-[#B08D4C] bg-[#FFFDF9]' : 'border-[#EFE7DA] bg-[#FAF7F1]'
+                      idx === activeIndex
+                        ? 'border-[#BB141A] bg-white'
+                        : 'border-[#EAEAEA] bg-[#F7F8FA]'
                     }`}
                   >
                     <img
                       src={foto.publicaUrl || foto.originalUrl}
                       alt={foto.ambiente || `Ambiente ${idx + 1}`}
-                      className="w-24 h-14 object-cover mb-1.5"
+                      className="w-24 h-14 object-cover mb-1.5 rounded"
                     />
-                    <span className="block text-[10px] uppercase tracking-[0.16em] text-[#14161A] truncate max-w-[96px]">
+                    <span className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#1F242B] truncate max-w-[96px]">
                       {foto.ambiente || `Foto ${idx + 1}`}
                     </span>
                   </button>

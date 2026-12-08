@@ -1,31 +1,29 @@
 import { useEffect, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { CalendarCheck2, Menu, X } from 'lucide-react';
 import type { BrokerConfig } from '../types/realestate';
 
 interface NavbarProps {
   config: BrokerConfig;
   onNavigate: (path: string) => void;
+  onSelectPurpose: (purpose: string) => void;
   onVisitClick: () => void;
   hasDevelopments: boolean;
 }
 
-export function Navbar({ config, onNavigate, onVisitClick, hasDevelopments }: NavbarProps) {
+export function Navbar({
+  config,
+  onNavigate,
+  onSelectPurpose,
+  onVisitClick,
+  hasDevelopments,
+}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const siteName = config.nomeComercial || 'Imóveis Tolini';
+
   useEffect(() => {
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const curr = window.scrollY;
-      setScrolled(curr > 36);
-      if (curr > 160 && curr > lastY + 8) {
-        setHidden(true);
-      } else if (curr < lastY - 8 || curr <= 80) {
-        setHidden(false);
-      }
-      lastY = curr;
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
@@ -42,18 +40,21 @@ export function Navbar({ config, onNavigate, onVisitClick, hasDevelopments }: Na
     document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const handlePurposeNav = (purpose: string) => {
+    setMobileOpen(false);
+    onSelectPurpose(purpose);
+  };
+
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-30 transition-transform duration-200 ${
-        hidden && !mobileOpen ? '-translate-y-full' : 'translate-y-0'
-      } ${
+      className={`fixed top-0 inset-x-0 z-30 transition-all duration-200 ${
         scrolled
-          ? 'bg-[#FAF7F1]/97 border-b border-[#EFE7DA] shadow-xs'
-          : 'bg-[#FAF7F1]/92 border-b border-[#EFE7DA]/70'
+          ? 'bg-white/97 backdrop-blur-md border-b border-[#EAEAEA] shadow-sm'
+          : 'bg-white/95 backdrop-blur-md border-b border-[#EAEAEA]/80'
       }`}
     >
-      <div className="max-w-[1380px] mx-auto px-5 sm:px-8 h-16 sm:h-18 flex items-center justify-between gap-8">
-        {/* Zone 1: Single clean Brand Logo / Wordmark */}
+      <div className="max-w-[1320px] mx-auto px-4 sm:px-8 h-16 sm:h-[72px] flex items-center justify-between gap-6">
+        {/* Zone 1: Brand mark + Imóveis Tolini title */}
         <a
           href="/"
           onClick={(e) => {
@@ -61,34 +62,44 @@ export function Navbar({ config, onNavigate, onVisitClick, hasDevelopments }: Na
             onNavigate('/');
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="inline-flex items-center gap-3 shrink-0 focus-visible:outline-2 focus-visible:outline-[#B08D4C]"
-          aria-label={`${config.nomeComercial} — Página inicial`}
+          className="inline-flex items-center gap-3 shrink-0 focus-visible:outline-2 focus-visible:outline-[#BB141A]"
+          aria-label={`${siteName} — Página inicial`}
         >
           <img
             src={config.logoUrl || '/assets/logo-imoveis-tolini.svg'}
-            alt={config.nomeComercial}
+            alt={siteName}
             referrerPolicy="no-referrer"
-            className="h-10 sm:h-12 w-auto object-contain"
+            className="h-9 sm:h-11 w-auto object-contain"
           />
+          <span className="font-display font-bold text-base sm:text-lg tracking-tight text-[#1F242B] whitespace-nowrap">
+            {siteName}
+          </span>
         </a>
 
-        {/* Zone 2: Concise single-line nav links */}
+        {/* Zone 2: Clean single-line navigation links */}
         <nav
           aria-label="Navegação principal"
-          className="hidden lg:flex items-center gap-7 text-xs uppercase tracking-[0.18em] text-[#14161A]"
+          className="hidden lg:flex items-center gap-6 text-[13px] font-semibold text-[#404040]"
         >
           <button
             type="button"
-            onClick={() => scrollToSection('portfolio')}
-            className="editorial-link py-2 whitespace-nowrap shrink-0 cursor-pointer"
+            onClick={() => handlePurposeNav('venda')}
+            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
-            Portfólio
+            Comprar
+          </button>
+          <button
+            type="button"
+            onClick={() => handlePurposeNav('aluguel')}
+            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            Alugar
           </button>
           {hasDevelopments && (
             <button
               type="button"
               onClick={() => scrollToSection('empreendimentos')}
-              className="editorial-link py-2 whitespace-nowrap shrink-0 cursor-pointer"
+              className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Empreendimentos
             </button>
@@ -96,27 +107,27 @@ export function Navbar({ config, onNavigate, onVisitClick, hasDevelopments }: Na
           <button
             type="button"
             onClick={() => scrollToSection('assessoria')}
-            className="editorial-link py-2 whitespace-nowrap shrink-0 cursor-pointer"
+            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Assessoria
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('sobre')}
-            className="editorial-link py-2 whitespace-nowrap shrink-0 cursor-pointer"
+            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Sobre
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('atendimento')}
-            className="editorial-link py-2 whitespace-nowrap shrink-0 cursor-pointer"
+            className="editorial-link py-2 hover:text-[#BB141A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             Atendimento
           </button>
         </nav>
 
-        {/* Zone 3: 1 primary CTA */}
+        {/* Zone 3: Rounded Primary Action Button */}
         <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
@@ -124,36 +135,44 @@ export function Navbar({ config, onNavigate, onVisitClick, hasDevelopments }: Na
               setMobileOpen(false);
               onVisitClick();
             }}
-            className="hidden sm:inline-flex items-center justify-center px-6 py-2.5 min-h-[44px] rounded-full border border-[#14161A] text-[#14161A] text-[11px] uppercase tracking-[0.18em] hover:bg-[#14161A] hover:text-[#FAF7F1] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="hidden sm:inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-[42px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.12em] hover:bg-[#991015] transition-colors shadow-xs whitespace-nowrap shrink-0 cursor-pointer"
           >
+            <CalendarCheck2 className="w-3.5 h-3.5" />
             Agendar Visita
           </button>
           <button
             type="button"
             aria-label={mobileOpen ? 'Fechar menu' : 'Abrir menu'}
             onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#EFE7DA] bg-[#FFFDF9] text-[#14161A] cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[#EAEAEA] bg-white text-[#1F242B] cursor-pointer"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Light mobile drawer */}
+      {/* Mobile Menu Drawer */}
       {mobileOpen && (
-        <div className="lg:hidden bg-[#FAF7F1] border-b border-[#EFE7DA] px-5 py-6 flex flex-col gap-2">
+        <div className="lg:hidden bg-white border-b border-[#EAEAEA] px-5 py-5 flex flex-col gap-1 shadow-md">
           <button
             type="button"
-            onClick={() => scrollToSection('portfolio')}
-            className="text-left py-3 min-h-[44px] text-xs uppercase tracking-[0.18em] border-b border-[#EFE7DA] text-[#14161A]"
+            onClick={() => handlePurposeNav('venda')}
+            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
           >
-            Portfólio
+            Comprar
+          </button>
+          <button
+            type="button"
+            onClick={() => handlePurposeNav('aluguel')}
+            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
+          >
+            Alugar
           </button>
           {hasDevelopments && (
             <button
               type="button"
               onClick={() => scrollToSection('empreendimentos')}
-              className="text-left py-3 min-h-[44px] text-xs uppercase tracking-[0.18em] border-b border-[#EFE7DA] text-[#14161A]"
+              className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
             >
               Empreendimentos
             </button>
@@ -161,21 +180,21 @@ export function Navbar({ config, onNavigate, onVisitClick, hasDevelopments }: Na
           <button
             type="button"
             onClick={() => scrollToSection('assessoria')}
-            className="text-left py-3 min-h-[44px] text-xs uppercase tracking-[0.18em] border-b border-[#EFE7DA] text-[#14161A]"
+            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
           >
             Assessoria
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('sobre')}
-            className="text-left py-3 min-h-[44px] text-xs uppercase tracking-[0.18em] border-b border-[#EFE7DA] text-[#14161A]"
+            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
           >
             Sobre
           </button>
           <button
             type="button"
             onClick={() => scrollToSection('atendimento')}
-            className="text-left py-3 min-h-[44px] text-xs uppercase tracking-[0.18em] border-b border-[#EFE7DA] text-[#14161A]"
+            className="text-left py-3 min-h-[44px] text-sm font-semibold border-b border-[#EAEAEA] text-[#1F242B]"
           >
             Atendimento
           </button>
@@ -185,7 +204,7 @@ export function Navbar({ config, onNavigate, onVisitClick, hasDevelopments }: Na
               setMobileOpen(false);
               onVisitClick();
             }}
-            className="mt-3 w-full py-3.5 min-h-[44px] rounded-full bg-[#14161A] text-[#FAF7F1] text-xs uppercase tracking-[0.18em] cursor-pointer"
+            className="mt-3 w-full py-3.5 min-h-[44px] rounded-full bg-[#BB141A] text-white text-xs font-semibold uppercase tracking-[0.14em] cursor-pointer"
           >
             Agendar Visita
           </button>

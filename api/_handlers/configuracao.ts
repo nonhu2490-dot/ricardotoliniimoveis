@@ -16,12 +16,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method === 'GET') {
     const stored = await readEntity<BrokerConfig>('configuracao');
     const defaults = createInitialBrokerConfig();
+    const isLegacyName =
+      !stored?.nomeComercial ||
+      stored.nomeComercial === 'Imóveis Tolini — Ricardo Tolini' ||
+      stored.nomeComercial === 'Ricardo Tolini — Imóveis';
+    const isLegacyTheme = stored?.temaCustom?.corFundo === '#FAF7F1';
+
     const config: BrokerConfig = {
       ...defaults,
       ...stored,
+      nomeComercial: isLegacyName ? defaults.nomeComercial : stored!.nomeComercial,
       logoUrl: stored?.logoUrl || defaults.logoUrl,
       logoTemTransparencia: stored?.logoUrl ? stored.logoTemTransparencia : true,
       fotoCorretorUrl: stored?.fotoCorretorUrl || defaults.fotoCorretorUrl,
+      temaCustom: isLegacyTheme || !stored?.temaCustom ? defaults.temaCustom : stored.temaCustom,
       marcaDagua: { ...defaults.marcaDagua, ...(stored?.marcaDagua || {}) },
     };
     return res.status(200).json({

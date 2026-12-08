@@ -48,7 +48,7 @@ export function FloatingConciergeAndSocial({
     {
       id: 'welcome',
       sender: 'assistant',
-      text: `Olá! Sou a Helena, assistente de atendimento de ${config.nomeCorretor} (CRECI ${config.creci || '122.471-F'}). Posso tirar dúvidas simples sobre imóveis, visitas ou conectar você diretamente ao WhatsApp e Instagram do corretor.`,
+      text: `Olá! Sou a Helena, assistente de atendimento da ${config.nomeComercial || 'Imóveis Tolini'} (Corretor ${config.nomeCorretor} · CRECI ${config.creci || '122.471-F'}). Posso tirar dúvidas simples sobre imóveis, visitas ou conectar você diretamente ao WhatsApp e Instagram.`,
       ctaTopic: 'Atendimento pelo site',
     },
   ]);
@@ -61,7 +61,7 @@ export function FloatingConciergeAndSocial({
 
   const waFloatingUrl = buildWhatsAppLink(
     config,
-    `Olá ${config.nomeCorretor}, vim pelo seu site e gostaria de atendimento sobre imóveis.`
+    `Olá ${config.nomeCorretor}, vim pelo site ${config.nomeComercial || 'Imóveis Tolini'} e gostaria de atendimento sobre imóveis.`
   );
 
   const buildReply = (rawQuestion: string): AssistantMessage => {
@@ -72,7 +72,7 @@ export function FloatingConciergeAndSocial({
       return {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: `${config.nomeCorretor} (Imóveis Tolini) atua com registro ativo CRECI ${config.creci || '122.471-F'}. Contatos diretos: ${phones}, e-mail ${config.emailPublico || 'vendas.tolini@gmail.com'}, ou WhatsApp e Instagram nos botões abaixo.`,
+        text: `A ${config.nomeComercial || 'Imóveis Tolini'} (Corretor ${config.nomeCorretor}) atua com registro ativo CRECI ${config.creci || '122.471-F'}. Contatos diretos: ${phones}, e-mail ${config.emailPublico || 'vendas.tolini@gmail.com'}, ou WhatsApp e Instagram nos botões abaixo.`,
         ctaTopic: 'Informações e CRECI 122.471-F',
       };
     }
@@ -140,7 +140,7 @@ export function FloatingConciergeAndSocial({
       return {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: `O perfil oficial do corretor no Instagram é ${config.instagramHandle || '@ricardo_tolini'}. Você pode acessar direto pelo botão abaixo para acompanhar conteúdos e enviar mensagem.`,
+        text: `O perfil oficial no Instagram é ${config.instagramHandle || '@ricardo_tolini'}. Você pode acessar direto pelo botão abaixo para acompanhar conteúdos e enviar mensagem.`,
         ctaTopic: 'Contato via Instagram',
       };
     }
@@ -149,7 +149,7 @@ export function FloatingConciergeAndSocial({
       return {
         id: `a-${Date.now()}`,
         sender: 'assistant',
-        text: `${config.nomeCorretor} (CRECI ${config.creci || '122.471-F'}) atende solicitações personalizadas em ${config.cidadeRegioes || 'Rio Claro, SP e região'}. Conte o perfil do imóvel pelo WhatsApp para receber opções selecionadas imediatamente.`,
+        text: `A ${config.nomeComercial || 'Imóveis Tolini'} (CRECI ${config.creci || '122.471-F'}) atende solicitações personalizadas em ${config.cidadeRegioes || 'Rio Claro, SP e região'}. Conte o perfil do imóvel pelo WhatsApp para receber opções selecionadas imediatamente.`,
         ctaTopic: `Atendimento em ${config.cidadeRegioes || 'Rio Claro, SP'}`,
       };
     }
@@ -195,12 +195,12 @@ export function FloatingConciergeAndSocial({
           <div
             role="dialog"
             aria-label="Assistente virtual Helena"
-            className="mb-3 w-[calc(100vw-2rem)] sm:w-[372px] max-h-[72vh] rounded-2xl bg-[#FAF7F1] border border-[#EFE7DA] shadow-2xl flex flex-col overflow-hidden"
+            className="mb-3 w-[calc(100vw-2rem)] sm:w-[372px] max-h-[72vh] rounded-2xl bg-white border border-[#EAEAEA] shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}
-            <div className="px-4 py-3.5 bg-[#FFFDF9] border-b border-[#EFE7DA] flex items-center justify-between gap-3">
+            <div className="px-4 py-3.5 bg-[#F7F8FA] border-b border-[#EAEAEA] flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full overflow-hidden border border-[#B08D4C]/50 bg-[#EFE7DA] shrink-0 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full overflow-hidden border border-[#BB141A]/35 bg-[#F7F8FA] shrink-0 flex items-center justify-center">
                   {!avatarError ? (
                     <img
                       src={HELENA_AVATAR_URL}
@@ -211,13 +211,13 @@ export function FloatingConciergeAndSocial({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="font-display text-lg text-[#14161A]">H</span>
+                    <span className="font-display font-bold text-lg text-[#1F242B]">H</span>
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#14161A] truncate">Helena</p>
-                  <p className="text-[11px] text-[#8A8378] truncate">
-                    Assistente · CRECI {config.creci || '122.471-F'}
+                  <p className="text-sm font-semibold text-[#1F242B] truncate">Helena</p>
+                  <p className="text-[11px] text-[#6B7280] truncate">
+                    {config.nomeComercial || 'Imóveis Tolini'} · CRECI {config.creci || '122.471-F'}
                   </p>
                 </div>
               </div>
@@ -226,14 +226,14 @@ export function FloatingConciergeAndSocial({
                 type="button"
                 aria-label="Fechar assistente"
                 onClick={() => setOpen(false)}
-                className="w-9 h-9 rounded-full border border-[#EFE7DA] bg-[#FAF7F1] flex items-center justify-center text-[#8A8378] hover:text-[#14161A] cursor-pointer"
+                className="w-9 h-9 rounded-full border border-[#EAEAEA] bg-white flex items-center justify-center text-[#6B7280] hover:text-[#BB141A] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             {/* Conversation Feed */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FAF7F1]">
+            <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F7F8FA]">
               {messages.map((msg) => {
                 const contextWa = buildWhatsAppLink(
                   config,
@@ -247,8 +247,8 @@ export function FloatingConciergeAndSocial({
                     <div
                       className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed ${
                         msg.sender === 'user'
-                          ? 'bg-[#14161A] text-[#FAF7F1]'
-                          : 'bg-[#FFFDF9] border border-[#EFE7DA] text-[#14161A]'
+                          ? 'bg-[#BB141A] text-white'
+                          : 'bg-white border border-[#EAEAEA] text-[#1F242B]'
                       }`}
                     >
                       <p>{msg.text}</p>
@@ -260,22 +260,22 @@ export function FloatingConciergeAndSocial({
                             setOpen(false);
                             onNavigate(`/imovel/${msg.matchedProperty!.slug}`);
                           }}
-                          className="mt-2.5 w-full rounded-xl text-left p-2.5 bg-[#FAF7F1] border border-[#EFE7DA] hover:border-[#B08D4C] transition-colors cursor-pointer"
+                          className="mt-2.5 w-full rounded-xl text-left p-2.5 bg-[#F7F8FA] border border-[#EAEAEA] hover:border-[#BB141A] transition-colors cursor-pointer"
                         >
-                          <p className="text-[11px] uppercase tracking-[0.14em] text-[#8A8378] truncate">
+                          <p className="text-[11px] uppercase tracking-[0.12em] text-[#6B7280] truncate">
                             Imóvel publicado
                           </p>
-                          <p className="font-display text-base text-[#14161A] truncate">
+                          <p className="font-display font-bold text-base text-[#1F242B] truncate">
                             {msg.matchedProperty.title}
                           </p>
-                          <p className="text-xs text-[#B08D4C] tabular-nums">
+                          <p className="text-xs font-semibold text-[#BB141A] tabular-nums">
                             {msg.matchedProperty.price} · Ver detalhes
                           </p>
                         </button>
                       )}
 
                       {msg.sender === 'assistant' && (contextWa || config.instagramUrl) && (
-                        <div className="mt-2.5 pt-2 border-t border-[#EFE7DA] flex flex-wrap gap-2">
+                        <div className="mt-2.5 pt-2 border-t border-[#EAEAEA] flex flex-wrap gap-2">
                           {contextWa && (
                             <a
                               href={contextWa}
@@ -294,7 +294,7 @@ export function FloatingConciergeAndSocial({
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => trackAnalyticsEvent('share_click', 'instagram_assistant', 'assistant')}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#EFE7DA] bg-[#FAF7F1] text-[#14161A] text-[11px] font-medium hover:border-[#B08D4C] transition-colors"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#EAEAEA] bg-[#F7F8FA] text-[#1F242B] text-[11px] font-medium hover:border-[#BB141A] transition-colors"
                             >
                               Instagram
                               <ArrowUpRight className="w-3 h-3" />
@@ -310,13 +310,13 @@ export function FloatingConciergeAndSocial({
             </div>
 
             {/* Quick Reply Suggestions */}
-            <div className="px-3 py-2 bg-[#FFFDF9] border-t border-[#EFE7DA] flex flex-wrap gap-1.5">
+            <div className="px-3 py-2 bg-white border-t border-[#EAEAEA] flex flex-wrap gap-1.5">
               {quickQuestions.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => sendQuestion(q)}
-                  className="px-3 py-1 rounded-full text-[11px] border border-[#EFE7DA] bg-[#FAF7F1] text-[#14161A] hover:border-[#B08D4C] hover:text-[#B08D4C] transition-colors cursor-pointer"
+                  className="px-3 py-1 rounded-full text-[11px] border border-[#EAEAEA] bg-[#F7F8FA] text-[#1F242B] hover:border-[#BB141A] hover:text-[#BB141A] transition-colors cursor-pointer"
                 >
                   {q}
                 </button>
@@ -326,7 +326,7 @@ export function FloatingConciergeAndSocial({
             {/* Input Form */}
             <form
               onSubmit={handleSubmit}
-              className="p-2.5 bg-[#FFFDF9] border-t border-[#EFE7DA] flex items-center gap-2"
+              className="p-2.5 bg-white border-t border-[#EAEAEA] flex items-center gap-2"
             >
               <input
                 type="text"
@@ -334,12 +334,12 @@ export function FloatingConciergeAndSocial({
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder="Digite sua dúvida simples..."
                 aria-label="Pergunte para a Helena"
-                className="flex-1 min-h-[40px] px-4 rounded-full bg-[#FAF7F1] border border-[#EFE7DA] text-xs text-[#14161A] focus:outline-none focus:border-[#B08D4C]"
+                className="flex-1 min-h-[40px] px-4 rounded-full bg-[#F7F8FA] border border-[#EAEAEA] text-xs text-[#1F242B] focus:outline-none focus:border-[#BB141A]"
               />
               <button
                 type="submit"
                 aria-label="Enviar mensagem"
-                className="w-10 h-10 rounded-full flex items-center justify-center bg-[#14161A] text-[#FAF7F1] hover:bg-[#B08D4C] transition-colors cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-full flex items-center justify-center bg-[#BB141A] text-white hover:bg-[#991015] transition-colors cursor-pointer shrink-0"
               >
                 <Send className="w-4 h-4" />
               </button>
@@ -352,9 +352,9 @@ export function FloatingConciergeAndSocial({
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-label="Conversar com a assistente Helena"
-          className="h-12 pl-1.5 pr-4 rounded-full bg-[#FFFDF9] border border-[#EFE7DA] shadow-lg flex items-center gap-2.5 hover:border-[#B08D4C] transition-colors cursor-pointer"
+          className="h-12 pl-1.5 pr-4 rounded-full bg-white border border-[#EAEAEA] shadow-lg flex items-center gap-2.5 hover:border-[#BB141A] transition-colors cursor-pointer"
         >
-          <span className="w-9 h-9 rounded-full overflow-hidden border border-[#B08D4C]/60 bg-[#EFE7DA] shrink-0 flex items-center justify-center">
+          <span className="w-9 h-9 rounded-full overflow-hidden border border-[#BB141A]/35 bg-[#F7F8FA] shrink-0 flex items-center justify-center">
             {!avatarError ? (
               <img
                 src={HELENA_AVATAR_URL}
@@ -364,14 +364,14 @@ export function FloatingConciergeAndSocial({
                 className="w-full h-full object-cover"
               />
             ) : (
-              <MessageSquare className="w-4 h-4 text-[#14161A]" />
+              <MessageSquare className="w-4 h-4 text-[#1F242B]" />
             )}
           </span>
           <span className="text-left leading-tight">
-            <span className="block text-xs font-semibold text-[#14161A] whitespace-nowrap">
+            <span className="block text-xs font-semibold text-[#1F242B] whitespace-nowrap">
               Helena
             </span>
-            <span className="block text-[10px] uppercase tracking-[0.14em] text-[#8A8378] whitespace-nowrap">
+            <span className="block text-[10px] uppercase tracking-[0.12em] text-[#6B7280] whitespace-nowrap">
               Assistente
             </span>
           </span>
@@ -391,7 +391,7 @@ export function FloatingConciergeAndSocial({
               rel="noopener noreferrer"
               aria-label={`Instagram oficial ${config.instagramHandle || config.nomeCorretor}`}
               onClick={() => trackAnalyticsEvent('share_click', 'instagram_floating', 'floating')}
-              className="w-12 h-12 rounded-full bg-[#FFFDF9] border border-[#EFE7DA] shadow-lg flex items-center justify-center hover:scale-105 transition-transform focus-visible:outline-2 focus-visible:outline-[#B08D4C]"
+              className="w-12 h-12 rounded-full bg-white border border-[#EAEAEA] shadow-lg flex items-center justify-center hover:scale-105 transition-transform focus-visible:outline-2 focus-visible:outline-[#BB141A]"
             >
               {/* Official Instagram glyph */}
               <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden="true">

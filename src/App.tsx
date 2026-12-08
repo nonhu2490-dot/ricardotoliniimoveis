@@ -43,8 +43,8 @@ const AdminPanel = lazy(() =>
 
 function RouteFallback() {
   return (
-    <div className="min-h-[70vh] bg-[#FAF7F1] flex items-center justify-center px-6">
-      <div className="w-8 h-8 rounded-full border-2 border-[#EFE7DA] border-t-[#B08D4C] animate-spin" />
+    <div className="min-h-[70vh] bg-white flex items-center justify-center px-6">
+      <div className="w-8 h-8 rounded-full border-2 border-[#EAEAEA] border-t-[#BB141A] animate-spin" />
     </div>
   );
 }
@@ -57,6 +57,7 @@ export default function App() {
   const [developments, setDevelopments] = useState<Development[]>([]);
   const [landingPages, setLandingPages] = useState<LandingPage[]>([]);
   const [adminEmail, setAdminEmail] = useState<string | null>(() => getAuthEmail());
+  const [purposeIntent, setPurposeIntent] = useState<{ purpose: string; nonce: number } | null>(null);
 
   const navigate = useCallback((to: string) => {
     if (window.location.pathname !== to) {
@@ -105,7 +106,7 @@ export default function App() {
     }
   }, [loadPublicCatalog]);
 
-  // Apply active Light Theme CSS variables dynamically
+  // Apply active Light Theme CSS variables dynamically and sync document title
   useEffect(() => {
     const palette =
       config.temaCustom || LIGHT_THEMES[config.tema] || LIGHT_THEMES['luxo-contemporaneo'];
@@ -116,9 +117,29 @@ export default function App() {
     root.style.setProperty('--text-ink', palette.corTexto);
     root.style.setProperty('--accent-gold', palette.corDestaque);
     root.style.setProperty('--text-stone', palette.corPedra);
-    root.style.setProperty('--font-display', `'${palette.fonteTitulo}', Georgia, serif`);
+    root.style.setProperty('--font-display', `'${palette.fonteTitulo}', system-ui, sans-serif`);
     root.style.setProperty('--font-body', `'${palette.fonteTexto}', system-ui, sans-serif`);
-  }, [config]);
+
+    if (pathname === '/' || pathname === '') {
+      const siteName = config.nomeComercial || 'Imóveis Tolini';
+      document.title = `${siteName}${config.creci ? ` | CRECI ${config.creci}` : ''}`;
+    }
+  }, [config, pathname]);
+
+  const handleSelectPurpose = useCallback(
+    (purpose: string) => {
+      setPurposeIntent({ purpose, nonce: Date.now() });
+      if (pathname !== '/') {
+        navigate('/');
+        window.setTimeout(() => {
+          document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' });
+        }, 120);
+      } else {
+        document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' });
+      }
+    },
+    [pathname, navigate]
+  );
 
   const isAdminRoute = pathname === '/admin' || pathname.startsWith('/admin/');
 
@@ -204,17 +225,23 @@ export default function App() {
         properties={properties}
         developments={developments}
         onNavigate={navigate}
+        purposeIntent={purposeIntent}
       />
     );
   };
 
   return (
     <ErrorBoundary>
-      <Preloader brokerName={config.nomeCorretor} creci={config.creci} />
+      <Preloader
+        siteName={config.nomeComercial || 'Imóveis Tolini'}
+        brokerName={config.nomeCorretor}
+        creci={config.creci}
+      />
       <Navbar
         config={config}
         hasDevelopments={developments.some((d) => d.status === 'publicado')}
         onNavigate={navigate}
+        onSelectPurpose={handleSelectPurpose}
         onVisitClick={() => {
           if (pathname !== '/') {
             navigate('/');
@@ -227,7 +254,7 @@ export default function App() {
         }}
       />
       {renderPublicView()}
-      <Footer config={config} onNavigate={navigate} />
+      <Footer config={config} onNavigate={navigate} onSelectPurpose={handleSelectPurpose} />
       <FloatingConciergeAndSocial
         config={config}
         properties={properties}
