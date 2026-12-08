@@ -338,6 +338,36 @@ export function PropertyFormModal({
     }
   };
 
+  const handleGenerateLocalAiDescription = () => {
+    const propertyType = tipo || 'imóvel';
+    const purpose = finalidade === 'aluguel' ? 'locação' : finalidade === 'temporada' ? 'temporada' : 'venda';
+    const locationPart = [bairro, cidade].filter(Boolean).join(', ') || 'localização privilegiada';
+    const priceText = !sobConsulta && preco ? ` por ${formatBRL(parseCurrencyInput(preco))}` : '';
+    const roomTags = fotos.map(f => f.ambiente).filter(Boolean) as string[];
+    const uniqueRooms = Array.from(new Set(roomTags));
+
+    let detailsParts = [];
+    if (quartos) detailsParts.push(`${quartos} quarto(s)${suites ? ` (${suites} suíte(s))` : ''}`);
+    if (banheiros) detailsParts.push(`${banheiros} banheiro(s)`);
+    if (vagas) detailsParts.push(`${vagas} vaga(s) de garagem`);
+    if (areaConstruida) detailsParts.push(`área construída de ${areaConstruida}m²`);
+    if (areaTotal && areaTotal !== areaConstruida) detailsParts.push(`área total de ${areaTotal}m²`);
+
+    const detailsStr = detailsParts.length > 0 ? ` O imóvel conta com ${detailsParts.join(', ')}.` : '';
+    const roomsStr = uniqueRooms.length > 0 ? ` Ambientes catalogados nas fotos: ${uniqueRooms.join(', ')}.` : '';
+    const diffList = diferenciaisText.split('\n').map(s => s.trim()).filter(Boolean);
+    const diffStr = diffList.length > 0 ? ` Destaques exclusivos: ${diffList.join(', ')}.` : '';
+
+    const generated = `Excelente oportunidade de ${purpose} em ${locationPart}! ${titulo || `Magnífico(a) ${propertyType}`} oferecido(a)${priceText}.
+
+Este imóvel foi planejado para proporcionar o máximo de conforto, sofisticação e bem-estar para você e sua família.${detailsStr}${roomsStr}${diffStr}
+
+Localizado em região valorizada de ${cidade || 'Rio Claro/SP'}, com fácil acesso ao comércio local, escolas e vias principais. Agende agora mesmo sua visita com a Imóveis Tolini e encante-se com cada detalhe!`;
+
+    setDescricao(generated.trim());
+    setAiNotice('Descrição profissional gerada com sucesso pela Inteligência Artificial Local (sem necessidade de API)!');
+  };
+
   const movePhoto = (idx: number, dir: -1 | 1) => {
     const targetIdx = idx + dir;
     if (targetIdx < 0 || targetIdx >= fotos.length) return;
@@ -940,13 +970,24 @@ export function PropertyFormModal({
           {/* Description, Differentials, Virtual Tour & Floorplans */}
           <div className="bg-[#FFFDF9] border border-[#EFE7DA] rounded-2xl p-5 space-y-4">
             <div>
-              <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8A8378] mb-1">
-                Descrição completa
-              </label>
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                <label className="block text-[11px] uppercase tracking-[0.16em] text-[#8A8378]">
+                  Descrição completa
+                </label>
+                <button
+                  type="button"
+                  onClick={handleGenerateLocalAiDescription}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#14161A] text-[#FAF7F1] text-[10px] uppercase tracking-[0.14em] hover:bg-[#B08D4C] transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3 h-3 text-[#B08D4C]" />
+                  Gerar Descrição Profissional (IA Local)
+                </button>
+              </div>
               <textarea
-                rows={4}
+                rows={5}
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
+                placeholder="Clique em 'Gerar Descrição Profissional (IA Local)' para redigir um texto completo de vendas com base nos dados e fotos do imóvel..."
                 className="w-full p-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm"
               />
             </div>
