@@ -289,15 +289,74 @@ export async function analyzePhotoWithAi(payload: {
   );
 }
 
-export function formatBRL(value?: number, sobConsulta?: boolean): string {
-  if (sobConsulta || value === undefined || value === null || Number.isNaN(value) || value <= 0) {
+export function parseCurrencyInput(raw?: string | number | null): number | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw < 0) return undefined;
+    return Math.round(raw * 100) / 100;
+  }
+  const trimmed = raw.replace(/[^\d.,]/g, '').trim();
+  if (!trimmed) return undefined;
+
+  let normalized: string;
+  if (trimmed.includes(',')) {
+    const lastComma = trimmed.lastIndexOf(',');
+    const intPart = trimmed.slice(0, lastComma).replace(/[.,]/g, '');
+    const decPart = trimmed.slice(lastComma + 1).replace(/\D/g, '');
+    normalized = decPart ? `${intPart || '0'}.${decPart}` : intPart || '0';
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(trimmed)) {
+    normalized = trimmed.replace(/\./g, '');
+  } else {
+    const lastDot = trimmed.lastIndexOf('.');
+    if (lastDot !== -1) {
+      const intPart = trimmed.slice(0, lastDot).replace(/\./g, '');
+      const decPart = trimmed.slice(lastDot + 1).replace(/\D/g, '');
+      normalized = decPart ? `${intPart || '0'}.${decPart}` : intPart || '0';
+    } else {
+      normalized = trimmed;
+    }
+  }
+
+  const num = Number(normalized);
+  if (!Number.isFinite(num) || num < 0) return undefined;
+  return Math.round(num * 100) / 100;
+}
+
+export function parseDecimalInput(raw?: string | number | null): number | undefined {
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw === 'number') {
+    return Number.isFinite(raw) && raw >= 0 ? raw : undefined;
+  }
+  const trimmed = raw.replace(/[^\d.,]/g, '').trim();
+  if (!trimmed) return undefined;
+  const normalized = trimmed.includes(',')
+    ? trimmed.replace(/\./g, '').replace(',', '.')
+    : trimmed;
+  const num = Number(normalized);
+  return Number.isFinite(num) && num >= 0 ? num : undefined;
+}
+
+export function formatDecimalInput(value?: number | null): string {
+  if (value === undefined || value === null || !Number.isFinite(value) || value <= 0) {
+    return '';
+  }
+  return new Intl.NumberFormat('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+export function formatBRL(value?: number | string | null, sobConsulta?: boolean): string {
+  const numeric = parseCurrencyInput(value);
+  if (sobConsulta || numeric === undefined || Number.isNaN(numeric) || numeric <= 0) {
     return 'Sob consulta';
   }
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',
     currency: 'BRL',
-    maximumFractionDigits: 0,
-  }).format(value);
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(numeric);
 }
 
 export function formatDuration(seconds?: number): string {

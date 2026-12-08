@@ -10,7 +10,14 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { analyzePhotoWithAi, formatDuration } from '../../lib/api';
+import {
+  analyzePhotoWithAi,
+  formatBRL,
+  formatDecimalInput,
+  formatDuration,
+  parseCurrencyInput,
+  parseDecimalInput,
+} from '../../lib/api';
 import { extractVideoDuration, uploadFileDirect } from '../../lib/upload';
 import { DEFAULT_TRANSPARENT_LOGO_URL, processImageForPublication } from '../../lib/watermark';
 import type {
@@ -56,26 +63,26 @@ export function PropertyFormModal({
   const [slug, setSlug] = useState(initial?.slug || '');
   const [finalidade, setFinalidade] = useState<Property['finalidade']>(initial?.finalidade || 'venda');
   const [tipo, setTipo] = useState<Property['tipo']>(initial?.tipo || 'casa');
-  const [preco, setPreco] = useState(initial?.preco ? String(initial.preco) : '');
+  const [preco, setPreco] = useState(formatDecimalInput(initial?.preco));
   const [sobConsulta, setSobConsulta] = useState(initial?.sobConsulta ?? false);
   const [cidade, setCidade] = useState(initial?.cidade || '');
   const [bairro, setBairro] = useState(initial?.bairro || '');
   const [enderecoPublico, setEnderecoPublico] = useState(initial?.enderecoPublico || '');
   const [exibirMapa, setExibirMapa] = useState(initial?.exibirMapa ?? false);
   const [areaConstruida, setAreaConstruida] = useState(
-    initial?.areaConstruida ? String(initial.areaConstruida) : ''
+    initial?.areaConstruida ? String(initial.areaConstruida).replace('.', ',') : ''
   );
-  const [areaTotal, setAreaTotal] = useState(initial?.areaTotal ? String(initial.areaTotal) : '');
+  const [areaTotal, setAreaTotal] = useState(
+    initial?.areaTotal ? String(initial.areaTotal).replace('.', ',') : ''
+  );
   const [quartos, setQuartos] = useState(initial?.quartos !== undefined ? String(initial.quartos) : '');
   const [suites, setSuites] = useState(initial?.suites !== undefined ? String(initial.suites) : '');
   const [banheiros, setBanheiros] = useState(
     initial?.banheiros !== undefined ? String(initial.banheiros) : ''
   );
   const [vagas, setVagas] = useState(initial?.vagas !== undefined ? String(initial.vagas) : '');
-  const [condominio, setCondominio] = useState(
-    initial?.condominio ? String(initial.condominio) : ''
-  );
-  const [iptu, setIptu] = useState(initial?.iptu ? String(initial.iptu) : '');
+  const [condominio, setCondominio] = useState(formatDecimalInput(initial?.condominio));
+  const [iptu, setIptu] = useState(formatDecimalInput(initial?.iptu));
   const [descricao, setDescricao] = useState(initial?.descricao || '');
   const [diferenciaisText, setDiferenciaisText] = useState((initial?.diferenciais || []).join('\n'));
   const [status, setStatus] = useState<PublishStatus>(initial?.status || 'rascunho');
@@ -301,7 +308,7 @@ export function PropertyFormModal({
           tipo,
           bairro,
           cidade,
-          areaConstruida: areaConstruida ? Number(areaConstruida) : undefined,
+          areaConstruida: parseDecimalInput(areaConstruida),
           quartos: quartos ? Number(quartos) : undefined,
         },
       });
@@ -347,6 +354,13 @@ export function PropertyFormModal({
       setError('Informe o título do imóvel.');
       return;
     }
+    const parsedPreco = parseCurrencyInput(preco);
+    const parsedCondominio = parseCurrencyInput(condominio);
+    const parsedIptu = parseCurrencyInput(iptu);
+    const parsedAreaConstruida = parseDecimalInput(areaConstruida);
+    const parsedAreaTotal = parseDecimalInput(areaTotal);
+    const nullableUndefined = null as unknown as undefined;
+
     setSaving(true);
     try {
       await onSave({
@@ -356,20 +370,21 @@ export function PropertyFormModal({
         slug: slug.trim() || undefined,
         finalidade,
         tipo,
-        preco: preco && !sobConsulta ? Number(preco) : undefined,
+        preco: !sobConsulta && parsedPreco && parsedPreco > 0 ? parsedPreco : nullableUndefined,
         sobConsulta,
         cidade: cidade.trim(),
         bairro: bairro.trim(),
         enderecoPublico: enderecoPublico.trim(),
         exibirMapa,
-        areaConstruida: areaConstruida ? Number(areaConstruida) : undefined,
-        areaTotal: areaTotal ? Number(areaTotal) : undefined,
-        quartos: quartos !== '' ? Number(quartos) : undefined,
-        suites: suites !== '' ? Number(suites) : undefined,
-        banheiros: banheiros !== '' ? Number(banheiros) : undefined,
-        vagas: vagas !== '' ? Number(vagas) : undefined,
-        condominio: condominio ? Number(condominio) : undefined,
-        iptu: iptu ? Number(iptu) : undefined,
+        areaConstruida: parsedAreaConstruida !== undefined ? parsedAreaConstruida : nullableUndefined,
+        areaTotal: parsedAreaTotal !== undefined ? parsedAreaTotal : nullableUndefined,
+        quartos: quartos !== '' ? Number(quartos) : nullableUndefined,
+        suites: suites !== '' ? Number(suites) : nullableUndefined,
+        banheiros: banheiros !== '' ? Number(banheiros) : nullableUndefined,
+        vagas: vagas !== '' ? Number(vagas) : nullableUndefined,
+        condominio:
+          parsedCondominio && parsedCondominio > 0 ? parsedCondominio : nullableUndefined,
+        iptu: parsedIptu && parsedIptu > 0 ? parsedIptu : nullableUndefined,
         descricao: descricao.trim(),
         diferenciais: diferenciaisText
           .split('\n')
@@ -482,13 +497,23 @@ export function PropertyFormModal({
                 Valor (R$)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 disabled={sobConsulta}
                 value={preco}
                 onChange={(e) => setPreco(e.target.value)}
-                placeholder="1500000"
-                className="w-full min-h-[42px] px-3 bg-[#FAF7F1] border border-[#EFE7DA] text-sm disabled:opacity-50"
+                onBlur={() => {
+                  const parsed = parseCurrencyInput(preco);
+                  if (parsed && parsed > 0) setPreco(formatDecimalInput(parsed));
+                }}
+                placeholder="Ex.: 690,00 ou 690.000,00"
+                className="w-full min-h-[42px] px-3 bg-[#FAF7F1] border border-[#EFE7DA] text-sm tabular-nums disabled:opacity-50"
               />
+              {!sobConsulta && (parseCurrencyInput(preco) ?? 0) > 0 && (
+                <p className="mt-1 text-[11px] font-medium text-[#B08D4C] tabular-nums">
+                  Exibição no site: {formatBRL(parseCurrencyInput(preco))}
+                </p>
+              )}
               <label className="mt-1.5 inline-flex items-center gap-2 text-xs text-[#8A8378] cursor-pointer">
                 <input
                   type="checkbox"
@@ -542,10 +567,12 @@ export function PropertyFormModal({
                 Área construída (m²)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={areaConstruida}
                 onChange={(e) => setAreaConstruida(e.target.value)}
-                className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm"
+                placeholder="Ex.: 240,5"
+                className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm tabular-nums"
               />
             </div>
             <div>
@@ -553,10 +580,12 @@ export function PropertyFormModal({
                 Área total (m²)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={areaTotal}
                 onChange={(e) => setAreaTotal(e.target.value)}
-                className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm"
+                placeholder="Ex.: 360"
+                className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm tabular-nums"
               />
             </div>
             <div>
@@ -608,10 +637,16 @@ export function PropertyFormModal({
                 Condomínio (R$)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={condominio}
                 onChange={(e) => setCondominio(e.target.value)}
-                className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm"
+                onBlur={() => {
+                  const parsed = parseCurrencyInput(condominio);
+                  if (parsed && parsed > 0) setCondominio(formatDecimalInput(parsed));
+                }}
+                placeholder="0,00"
+                className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm tabular-nums"
               />
             </div>
             <div>
@@ -619,10 +654,16 @@ export function PropertyFormModal({
                 IPTU (R$)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 value={iptu}
                 onChange={(e) => setIptu(e.target.value)}
-                className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm"
+                onBlur={() => {
+                  const parsed = parseCurrencyInput(iptu);
+                  if (parsed && parsed > 0) setIptu(formatDecimalInput(parsed));
+                }}
+                placeholder="0,00"
+                className="w-full min-h-[40px] px-3 rounded-xl bg-[#FAF7F1] border border-[#EFE7DA] text-sm tabular-nums"
               />
             </div>
           </div>

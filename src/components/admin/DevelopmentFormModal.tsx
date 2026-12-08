@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Check, Plus, Trash2, Upload, X } from 'lucide-react';
+import { formatBRL, formatDecimalInput, parseCurrencyInput } from '../../lib/api';
 import { extractVideoDuration, uploadFileDirect } from '../../lib/upload';
 import { DEFAULT_TRANSPARENT_LOGO_URL, processImageForPublication } from '../../lib/watermark';
 import type {
@@ -32,12 +33,17 @@ export function DevelopmentFormModal({
   );
   const [entregaPrevista, setEntregaPrevista] = useState(initial?.entregaPrevista || '');
   const [precoAPartir, setPrecoAPartir] = useState(
-    initial?.precoAPartir ? String(initial.precoAPartir) : ''
+    formatDecimalInput(initial?.precoAPartir)
   );
   const [sobConsulta, setSobConsulta] = useState(initial?.sobConsulta ?? false);
   const [descricao, setDescricao] = useState(initial?.descricao || '');
   const [diferenciaisText, setDiferenciaisText] = useState((initial?.diferenciais || []).join('\n'));
   const [tipologias, setTipologias] = useState<DevelopmentTypology[]>(initial?.tipologias || []);
+  const [typologyPrices, setTypologyPrices] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      (initial?.tipologias || []).map((t) => [t.id, formatDecimalInput(t.precoAPartir)])
+    )
+  );
   const [status, setStatus] = useState<PublishStatus>(initial?.status || 'rascunho');
   const [destaque, setDestaque] = useState(initial?.destaque ?? false);
   const [ordem, setOrdem] = useState(initial?.ordem ? String(initial.ordem) : '1');
@@ -108,10 +114,11 @@ export function DevelopmentFormModal({
   };
 
   const addTypology = () => {
+    const id = `tip-${Date.now()}`;
     setTipologias((prev) => [
       ...prev,
       {
-        id: `tip-${Date.now()}`,
+        id,
         nomePlanta: '',
         quartos: undefined,
         suites: undefined,
@@ -120,6 +127,7 @@ export function DevelopmentFormModal({
         sobConsulta: false,
       },
     ]);
+    setTypologyPrices((prev) => ({ ...prev, [id]: '' }));
   };
 
   const handleSubmit = async (e: FormEvent) => {
@@ -128,6 +136,16 @@ export function DevelopmentFormModal({
       setError('Informe o nome do empreendimento.');
       return;
     }
+    const parsedPrecoAPartir = parseCurrencyInput(precoAPartir);
+    const nullableUndefined = null as unknown as undefined;
+    const normalizedTipologias = tipologias.map((t) => {
+      const parsedTipPrice = parseCurrencyInput(typologyPrices[t.id]);
+      return {
+        ...t,
+        precoAPartir: parsedTipPrice && parsedTipPrice > 0 ? parsedTipPrice : undefined,
+      };
+    });
+
     setSaving(true);
     setError(null);
     try {
@@ -139,14 +157,17 @@ export function DevelopmentFormModal({
         bairro: bairro.trim(),
         statusObra,
         entregaPrevista: entregaPrevista.trim(),
-        precoAPartir: precoAPartir && !sobConsulta ? Number(precoAPartir) : undefined,
+        precoAPartir:
+          !sobConsulta && parsedPrecoAPartir && parsedPrecoAPartir > 0
+            ? parsedPrecoAPartir
+            : nullableUndefined,
         sobConsulta,
         descricao: descricao.trim(),
         diferenciais: diferenciaisText
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean),
-        tipologias,
+        tipologias: normalizedTipologias,
         status,
         destaque,
         ordem: Number(ordem) || 1,
@@ -260,12 +281,23 @@ export function DevelopmentFormModal({
                 Preço a partir de (R$)
               </label>
               <input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 disabled={sobConsulta}
                 value={precoAPartir}
                 onChange={(e) => setPrecoAPartir(e.target.value)}
-                className="w-full min-h-[42px] px-3 bg-[#FAF7F1] border border-[#EFE7DA] text-sm disabled:opacity-50"
+                onBlur={() => {
+                  const parsed = parseCurrencyInput(precoAPartir);
+                  if (parsed && parsed > 0) setPrecoAPartir(formatDecimalInput(parsed));
+                }}
+                placeholder="Ex.: 690,00 ou 690.000,00"
+                className="w-full min-h-[42px] px-3 bg-[#FAF7F1] border border-[#EFE7DA] text-sm tabular-nums disabled:opacity-50"
               />
+              {!sobConsulta && (parseCurrencyInput(precoAPartir) ?? 0) > 0 && (
+                <p className="mt-1 text-[11px] font-medium text-[#B08D4C] tabular-nums">
+                  Exibição no site: {formatBRL(parseCurrencyInput(precoAPartir))}
+                </p>
+              )}
               <label className="mt-1 inline-flex items-center gap-2 text-xs text-[#8A8378]">
                 <input
                   type="checkbox"
@@ -350,23 +382,31 @@ export function DevelopmentFormModal({
                   className="min-h-[38px] px-2.5 bg-[#FFFDF9] border border-[#EFE7DA] text-xs"
                 />
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   placeholder="Preço R$"
-                  value={t.precoAPartir ?? ''}
+                  value={typologyPrices[t.id] ?? formatDecimalInput(t.precoAPartir)}
                   onChange={(e) =>
-                    setTipologias((prev) =>
-                      prev.map((x, i) =>
-                        i === idx
-                          ? { ...x, precoAPartir: e.target.value ? Number(e.target.value) : undefined }
-                          : x
-                      )
-                    )
+                    setTypologyPrices((prev) => ({ ...prev, [t.id]: e.target.value }))
                   }
-                  className="min-h-[38px] px-2.5 bg-[#FFFDF9] border border-[#EFE7DA] text-xs"
+                  onBlur={() => {
+                    const parsed = parseCurrencyInput(typologyPrices[t.id]);
+                    if (parsed && parsed > 0) {
+                      setTypologyPrices((prev) => ({ ...prev, [t.id]: formatDecimalInput(parsed) }));
+                    }
+                  }}
+                  className="min-h-[38px] px-2.5 bg-[#FFFDF9] border border-[#EFE7DA] text-xs tabular-nums"
                 />
                 <button
                   type="button"
-                  onClick={() => setTipologias((prev) => prev.filter((_, i) => i !== idx))}
+                  onClick={() => {
+                    setTipologias((prev) => prev.filter((_, i) => i !== idx));
+                    setTypologyPrices((prev) => {
+                      const next = { ...prev };
+                      delete next[t.id];
+                      return next;
+                    });
+                  }}
                   className="min-h-[38px] rounded-full border border-[#E5C5C5] bg-[#FBF2F2] text-[#8C2F2F] flex items-center justify-center cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />

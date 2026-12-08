@@ -60,3 +60,48 @@ export function getQueryParam(req: ApiRequest, key: string): string {
     return '';
   }
 }
+
+export function parseCurrencyNumber(val: unknown): number | undefined {
+  if (val === undefined || val === null || val === '') return undefined;
+  if (typeof val === 'number') {
+    if (!Number.isFinite(val) || val < 0) return undefined;
+    return Math.round(val * 100) / 100;
+  }
+  if (typeof val !== 'string') return undefined;
+  const trimmed = val.replace(/[^\d.,]/g, '').trim();
+  if (!trimmed) return undefined;
+
+  let normalized: string;
+  if (trimmed.includes(',')) {
+    const lastComma = trimmed.lastIndexOf(',');
+    const intPart = trimmed.slice(0, lastComma).replace(/[.,]/g, '');
+    const decPart = trimmed.slice(lastComma + 1).replace(/\D/g, '');
+    normalized = decPart ? `${intPart || '0'}.${decPart}` : intPart || '0';
+  } else if (/^\d{1,3}(\.\d{3})+$/.test(trimmed)) {
+    normalized = trimmed.replace(/\./g, '');
+  } else {
+    const lastDot = trimmed.lastIndexOf('.');
+    if (lastDot !== -1) {
+      const intPart = trimmed.slice(0, lastDot).replace(/\./g, '');
+      const decPart = trimmed.slice(lastDot + 1).replace(/\D/g, '');
+      normalized = decPart ? `${intPart || '0'}.${decPart}` : intPart || '0';
+    } else {
+      normalized = trimmed;
+    }
+  }
+
+  const num = Number(normalized);
+  if (!Number.isFinite(num) || num < 0) return undefined;
+  return Math.round(num * 100) / 100;
+}
+
+export function parseOptionalNumber(val: unknown): number | undefined {
+  if (val === undefined || val === null || val === '') return undefined;
+  if (typeof val === 'number') return Number.isFinite(val) ? val : undefined;
+  if (typeof val !== 'string') return undefined;
+  const cleaned = val.replace(/[^\d.,]/g, '').trim();
+  if (!cleaned) return undefined;
+  const normalized = cleaned.includes(',') ? cleaned.replace(/\./g, '').replace(',', '.') : cleaned;
+  const num = Number(normalized);
+  return Number.isFinite(num) ? num : undefined;
+}

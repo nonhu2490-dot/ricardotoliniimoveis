@@ -875,8 +875,12 @@ export function AdminPanel({
                             {d.statusObra} · {d.status.toUpperCase()}
                           </p>
                           <h3 className="font-display text-xl">{d.nome}</h3>
-                          <p className="text-xs text-[#8A8378]">
-                            {d.tipologias?.length || 0} tipologia(s) · {d.bairro || d.cidade}
+                          <p className="text-xs text-[#8A8378] tabular-nums">
+                            <span className="text-[#B08D4C] font-medium">
+                              {formatBRL(d.precoAPartir, d.sobConsulta)}
+                            </span>{' '}
+                            · {d.tipologias?.length || 0} tipologia(s)
+                            {d.bairro || d.cidade ? ` · ${d.bairro || d.cidade}` : ''}
                           </p>
                         </div>
                         <div className="flex flex-wrap gap-2">

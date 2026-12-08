@@ -1,5 +1,14 @@
 import { verifyRequestAdmin } from '../_lib/auth.js';
-import { ApiRequest, ApiResponse, getQueryParam, sanitizeString, setNoCacheHeaders, slugify } from '../_lib/http.js';
+import {
+  ApiRequest,
+  ApiResponse,
+  getQueryParam,
+  parseCurrencyNumber,
+  parseOptionalNumber,
+  sanitizeString,
+  setNoCacheHeaders,
+  slugify,
+} from '../_lib/http.js';
 import {
   appendAuditLog,
   deleteBlobUrls,
@@ -43,25 +52,25 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       titulo: sanitizeString(body.titulo, 200),
       finalidade: body.finalidade || 'venda',
       tipo: body.tipo || 'casa',
-      preco: typeof body.preco === 'number' && !Number.isNaN(body.preco) ? body.preco : undefined,
+      preco: body.sobConsulta ? undefined : parseCurrencyNumber(body.preco),
       sobConsulta: Boolean(body.sobConsulta),
       cidade: sanitizeString(body.cidade, 120),
       bairro: sanitizeString(body.bairro, 120),
       enderecoPublico: sanitizeString(body.enderecoPublico, 240),
       exibirMapa: Boolean(body.exibirMapa),
-      areaConstruida: typeof body.areaConstruida === 'number' ? body.areaConstruida : undefined,
-      areaTotal: typeof body.areaTotal === 'number' ? body.areaTotal : undefined,
-      quartos: typeof body.quartos === 'number' ? body.quartos : undefined,
-      suites: typeof body.suites === 'number' ? body.suites : undefined,
-      banheiros: typeof body.banheiros === 'number' ? body.banheiros : undefined,
-      vagas: typeof body.vagas === 'number' ? body.vagas : undefined,
-      condominio: typeof body.condominio === 'number' ? body.condominio : undefined,
-      iptu: typeof body.iptu === 'number' ? body.iptu : undefined,
+      areaConstruida: parseOptionalNumber(body.areaConstruida),
+      areaTotal: parseOptionalNumber(body.areaTotal),
+      quartos: parseOptionalNumber(body.quartos),
+      suites: parseOptionalNumber(body.suites),
+      banheiros: parseOptionalNumber(body.banheiros),
+      vagas: parseOptionalNumber(body.vagas),
+      condominio: parseCurrencyNumber(body.condominio),
+      iptu: parseCurrencyNumber(body.iptu),
       descricao: sanitizeString(body.descricao, 10000),
       diferenciais: Array.isArray(body.diferenciais) ? body.diferenciais.slice(0, 30) : [],
       status: body.status || 'rascunho',
       destaque: Boolean(body.destaque),
-      ordem: typeof body.ordem === 'number' ? body.ordem : all.length + 1,
+      ordem: parseOptionalNumber(body.ordem) ?? all.length + 1,
       aplicarMarcaDagua: body.aplicarMarcaDagua !== false,
       fotos: Array.isArray(body.fotos) ? body.fotos : [],
       videoUrl: sanitizeString(body.videoUrl, 1000),
@@ -113,11 +122,35 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         ? slugify(body.titulo)
         : existing.slug;
 
+    const rawBody = body as Record<string, unknown>;
+    const resolveCurrency = (key: keyof Property, prev?: number): number | undefined => {
+      if (!(key in rawBody)) return prev;
+      if (rawBody[key] === null || rawBody[key] === '') return undefined;
+      return parseCurrencyNumber(rawBody[key]);
+    };
+    const resolveNum = (key: keyof Property, prev?: number): number | undefined => {
+      if (!(key in rawBody)) return prev;
+      if (rawBody[key] === null || rawBody[key] === '') return undefined;
+      return parseOptionalNumber(rawBody[key]);
+    };
+    const nextSobConsulta = body.sobConsulta !== undefined ? Boolean(body.sobConsulta) : existing.sobConsulta;
+
     const updated: Property = {
       ...existing,
       ...body,
       id: existing.id,
       slug: all.some((p) => p.id !== existing.id && p.slug === nextSlug) ? `${nextSlug}-${existing.id.slice(-4)}` : nextSlug,
+      sobConsulta: nextSobConsulta,
+      preco: nextSobConsulta ? undefined : resolveCurrency('preco', existing.preco),
+      condominio: resolveCurrency('condominio', existing.condominio),
+      iptu: resolveCurrency('iptu', existing.iptu),
+      areaConstruida: resolveNum('areaConstruida', existing.areaConstruida),
+      areaTotal: resolveNum('areaTotal', existing.areaTotal),
+      quartos: resolveNum('quartos', existing.quartos),
+      suites: resolveNum('suites', existing.suites),
+      banheiros: resolveNum('banheiros', existing.banheiros),
+      vagas: resolveNum('vagas', existing.vagas),
+      ordem: resolveNum('ordem', existing.ordem) ?? existing.ordem,
       ownerId: existing.ownerId,
       createdAt: existing.createdAt,
       updatedAt: new Date().toISOString(),

@@ -14,7 +14,7 @@ import {
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { buildWhatsAppLink, formatBRL, trackAnalyticsEvent } from '../lib/api';
+import { buildWhatsAppLink, formatBRL, parseCurrencyInput, trackAnalyticsEvent } from '../lib/api';
 import type { BrokerConfig, Development, Property } from '../types/realestate';
 import { LeadForm } from './LeadForm';
 import { PropertyCard } from './PropertyCard';
@@ -345,7 +345,7 @@ export function PublicSite({
     const minBeds = Number(filterBedrooms) || 0;
     const minSuites = Number(filterSuites) || 0;
     const minParking = Number(filterParking) || 0;
-    const maxP = Number(maxPrice) || 0;
+    const maxP = parseCurrencyInput(maxPrice) ?? 0;
 
     const result = publishedProperties.filter((p) => {
       if (filterPurpose !== 'todos' && p.finalidade !== filterPurpose) return false;
@@ -718,11 +718,12 @@ export function PublicSite({
                   </select>
 
                   <input
-                    type="number"
+                    type="text"
+                    inputMode="decimal"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
-                    placeholder="Valor máximo (R$)"
-                    className="min-h-[42px] px-3.5 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B]"
+                    placeholder="Valor máximo (ex.: 690.000,00)"
+                    className="min-h-[42px] px-3.5 rounded-xl bg-[#F7F8FA] border border-[#EAEAEA] text-sm text-[#1F242B] tabular-nums"
                   />
 
                   <select

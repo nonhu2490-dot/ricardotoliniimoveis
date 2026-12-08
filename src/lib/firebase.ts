@@ -143,8 +143,11 @@ export async function syncPropertyToFirestore(prop: Property): Promise<void> {
   if (!auth.currentUser?.emailVerified) return;
   const path = `properties/${prop.id}`;
   try {
+    const cleanProp = Object.fromEntries(
+      Object.entries(prop).filter(([, value]) => value !== undefined)
+    );
     await setDoc(doc(db, 'properties', prop.id), {
-      ...prop,
+      ...cleanProp,
       ownerId: auth.currentUser.uid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -168,8 +171,11 @@ export async function syncDevelopmentToFirestore(dev: Development): Promise<void
   if (!auth.currentUser?.emailVerified) return;
   const path = `developments/${dev.id}`;
   try {
+    const cleanDev = Object.fromEntries(
+      Object.entries(dev).filter(([, value]) => value !== undefined)
+    );
     await setDoc(doc(db, 'developments', dev.id), {
-      ...dev,
+      ...cleanDev,
       ownerId: auth.currentUser.uid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),

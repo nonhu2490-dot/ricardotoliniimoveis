@@ -1,5 +1,14 @@
 import { verifyRequestAdmin } from '../_lib/auth.js';
-import { ApiRequest, ApiResponse, getQueryParam, sanitizeString, setNoCacheHeaders, slugify } from '../_lib/http.js';
+import {
+  ApiRequest,
+  ApiResponse,
+  getQueryParam,
+  parseCurrencyNumber,
+  parseOptionalNumber,
+  sanitizeString,
+  setNoCacheHeaders,
+  slugify,
+} from '../_lib/http.js';
 import {
   appendAuditLog,
   deleteBlobUrls,
@@ -45,14 +54,22 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       bairro: sanitizeString(body.bairro, 120),
       statusObra: body.statusObra || 'lancamento',
       entregaPrevista: sanitizeString(body.entregaPrevista, 60),
-      precoAPartir: typeof body.precoAPartir === 'number' ? body.precoAPartir : undefined,
+      precoAPartir: body.sobConsulta ? undefined : parseCurrencyNumber(body.precoAPartir),
       sobConsulta: Boolean(body.sobConsulta),
       descricao: sanitizeString(body.descricao, 10000),
       diferenciais: Array.isArray(body.diferenciais) ? body.diferenciais.slice(0, 30) : [],
-      tipologias: Array.isArray(body.tipologias) ? body.tipologias : [],
+      tipologias: Array.isArray(body.tipologias)
+        ? body.tipologias.map((t) => ({
+            ...t,
+            quartos: parseOptionalNumber(t.quartos),
+            suites: parseOptionalNumber(t.suites),
+            areaPrivativa: parseOptionalNumber(t.areaPrivativa),
+            precoAPartir: t.sobConsulta ? undefined : parseCurrencyNumber(t.precoAPartir),
+          }))
+        : [],
       status: body.status || 'rascunho',
       destaque: Boolean(body.destaque),
-      ordem: typeof body.ordem === 'number' ? body.ordem : all.length + 1,
+      ordem: parseOptionalNumber(body.ordem) ?? all.length + 1,
       aplicarMarcaDagua: body.aplicarMarcaDagua !== false,
       fotos: Array.isArray(body.fotos) ? body.fotos : [],
       videoUrl: sanitizeString(body.videoUrl, 1000),
@@ -101,11 +118,35 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         ? slugify(body.nome)
         : existing.slug;
 
+    const rawBody = body as Record<string, unknown>;
+    const nextSobConsulta =
+      body.sobConsulta !== undefined ? Boolean(body.sobConsulta) : existing.sobConsulta;
+    const nextPrecoAPartir = nextSobConsulta
+      ? undefined
+      : 'precoAPartir' in rawBody
+        ? rawBody.precoAPartir === null || rawBody.precoAPartir === ''
+          ? undefined
+          : parseCurrencyNumber(rawBody.precoAPartir)
+        : existing.precoAPartir;
+    const nextTipologias = Array.isArray(body.tipologias)
+      ? body.tipologias.map((t) => ({
+          ...t,
+          quartos: parseOptionalNumber(t.quartos),
+          suites: parseOptionalNumber(t.suites),
+          areaPrivativa: parseOptionalNumber(t.areaPrivativa),
+          precoAPartir: t.sobConsulta ? undefined : parseCurrencyNumber(t.precoAPartir),
+        }))
+      : existing.tipologias;
+
     const updated: Development = {
       ...existing,
       ...body,
       id: existing.id,
       slug: all.some((d) => d.id !== existing.id && d.slug === nextSlug) ? `${nextSlug}-${existing.id.slice(-4)}` : nextSlug,
+      sobConsulta: nextSobConsulta,
+      precoAPartir: nextPrecoAPartir,
+      tipologias: nextTipologias,
+      ordem: parseOptionalNumber(body.ordem) ?? existing.ordem,
       ownerId: existing.ownerId,
       createdAt: existing.createdAt,
       updatedAt: new Date().toISOString(),
