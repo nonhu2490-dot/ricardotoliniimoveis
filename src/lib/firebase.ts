@@ -22,7 +22,7 @@ import {
 import firebaseJsonConfig from '../../firebase-applet-config.json';
 import type { BrokerConfig, Development, LandingPage, Lead, Property } from '../types/realestate';
 
-const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
+const env = import.meta.env || {};
 const firebaseConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY || firebaseJsonConfig.apiKey,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || firebaseJsonConfig.authDomain,
@@ -143,11 +143,8 @@ export async function syncPropertyToFirestore(prop: Property): Promise<void> {
   if (!auth.currentUser?.emailVerified) return;
   const path = `properties/${prop.id}`;
   try {
-    const cleanProp = Object.fromEntries(
-      Object.entries(prop).filter(([, value]) => value !== undefined)
-    );
     await setDoc(doc(db, 'properties', prop.id), {
-      ...cleanProp,
+      ...prop,
       ownerId: auth.currentUser.uid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -171,11 +168,8 @@ export async function syncDevelopmentToFirestore(dev: Development): Promise<void
   if (!auth.currentUser?.emailVerified) return;
   const path = `developments/${dev.id}`;
   try {
-    const cleanDev = Object.fromEntries(
-      Object.entries(dev).filter(([, value]) => value !== undefined)
-    );
     await setDoc(doc(db, 'developments', dev.id), {
-      ...cleanDev,
+      ...dev,
       ownerId: auth.currentUser.uid,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
