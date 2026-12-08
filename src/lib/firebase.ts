@@ -22,7 +22,7 @@ import {
 import firebaseJsonConfig from '../../firebase-applet-config.json';
 import type { BrokerConfig, Development, LandingPage, Lead, Property } from '../types/realestate';
 
-const env = import.meta.env || {};
+const env = (import.meta as unknown as { env: Record<string, string | undefined> }).env || {};
 const firebaseConfig = {
   apiKey: env.VITE_FIREBASE_API_KEY || firebaseJsonConfig.apiKey,
   authDomain: env.VITE_FIREBASE_AUTH_DOMAIN || firebaseJsonConfig.authDomain,
