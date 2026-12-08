@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install --legacy-peer-deps --no-audit --no-fund",
+  "buildCommand": "node -e \"const fs=require('fs'),p=require('path');if(fs.existsSync('api')){for(const e of fs.readdirSync('api',{withFileTypes:true})){if(e.name!=='index.ts'&&e.name!=='tsconfig.json'&&!e.name.startsWith('_'))fs.rmSync(p.join('api',e.name),{recursive:true,force:true})}}\" && npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index?__route=$1" },
+    { "source": "/sitemap.xml", "destination": "/api/index?__route=sitemap" },
+    { "source": "/robots.txt", "destination": "/api/index?__route=robots" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
+  ]
+}
